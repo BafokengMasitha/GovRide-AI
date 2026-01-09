@@ -1,16 +1,11 @@
-#This file defines the core data structures for my backend services
-
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Optional
 
 @dataclass
 class Ministry:
     """
     Represents a government ministry that uses the system.
-    Columns:
-    - ministry_id: Unique ID for each ministry
-    - name: Ministry name (e.g., "Ministry of Health")
-    - budget_code: Used for billing purposes
     """
     ministry_id: str
     name: str
@@ -21,15 +16,10 @@ class Ministry:
 class User:
     """
     Represents a system user (employee, driver, admin, etc.)
-    Columns:
-    - user_id: Unique ID for each user
-    - name: Full name
-    - role: One of ('employee', 'admin_manager', 'fleet_manager', 'driver', 'admin')
-    - ministry_id: Ministry the user belongs to (foreign key to Ministry)
     """
     user_id: str
     name: str
-    role: str
+    role: str  # ('employee', 'admin_manager', 'fleet_manager', 'driver', 'admin')
     ministry_id: str
 
 
@@ -37,19 +27,12 @@ class User:
 class Vehicle:
     """
     Represents a vehicle in the fleet.
-    Columns:
-    - vehicle_id: Unique vehicle identifier
-    - registration_number: Vehicle’s license plate
-    - vehicle_type: e.g., 'sedan', '4x4', 'minibus'
-    - fuel_type: e.g., 'petrol', 'diesel'
-    - current_status: e.g., 'available', 'in_use', 'maintenance'
-    - acquisition_date: Date when vehicle was acquired
     """
     vehicle_id: str
     registration_number: str
     vehicle_type: str
     fuel_type: str
-    current_status: str
+    current_status: str  # ('available', 'in_use', 'maintenance')
     acquisition_date: datetime
 
 
@@ -57,15 +40,6 @@ class Vehicle:
 class TripRequest:
     """
     Represents a vehicle trip request made by a government employee.
-    Columns:
-    - request_id: Unique trip request ID
-    - user_id: Employee who made the request
-    - pickup_location: Starting point
-    - destination: Trip destination
-    - trip_date: Scheduled date of the trip
-    - purpose: Reason for the trip
-    - passengers: Number of passengers
-    - status: Current status ('pending', 'approved', 'rejected', 'completed')
     """
     request_id: str
     user_id: str
@@ -75,3 +49,10 @@ class TripRequest:
     purpose: str
     passengers: int = 1
     status: str = "pending"
+    assigned_driver: Optional[str] = None
+    assigned_vehicle: Optional[str] = None
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    approved_by_admin: Optional[str] = None
+    recommended_by_fleet_manager: Optional[str] = None
+    security_pin: Optional[str] = None
