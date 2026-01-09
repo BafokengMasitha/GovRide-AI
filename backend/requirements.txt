@@ -1,0 +1,6 @@
+dataclasses
+python-dateutil
+fastapi
+uvicorn
+pydantic
+pytest
