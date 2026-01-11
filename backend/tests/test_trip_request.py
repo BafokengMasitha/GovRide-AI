@@ -1,3 +1,6 @@
+# ----------------------------
+# test_trip_request_.py
+# ----------------------------
 from datetime import datetime
 import pytest
 from fleet_management.trip_request import create_trip_request, recommend_vehicle, TRIP_REQUESTS
@@ -24,6 +27,8 @@ def test_create_trip_request():
 
 def test_recommend_vehicle():
     trip = TRIP_REQUESTS[0]  # Use the existing trip
-    vehicle = recommend_vehicle(trip)  
+    vehicle = recommend_vehicle(trip)
     assert vehicle.registration_number is not None
-    assert vehicle.vehicle_type in ["sedan", "4x4", "minibus"]  # optional
+    assert vehicle.vehicle_type in ["sedan", "4x4", "minibus"]
+
+

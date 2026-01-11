@@ -7,28 +7,24 @@ from datetime import datetime, timedelta
 from .models import TripRequest
 from .trip_request import TRIP_REQUESTS
 
-# Active authentication tokens
-TRIP_AUTH = {}
-
-def generate_auth_token(trip_id: str, mode="qr"):
+def generate_trip_token(trip_id: str, mode="qr") -> dict | str:
     """
     Generates a secure 6-character token for the employee.
     Default mode is QR, but the employee can choose text.
-    The token expires after 4 hours.
+    The token expires after 4 hours and is stored in the trip itself.
     """
     trip = next((t for t in TRIP_REQUESTS if t.request_id == trip_id), None)
     if not trip or trip.status != "allocated":
         return f"Trip {trip_id} is not ready for authentication."
 
+    # Generate token
     token = secrets.token_urlsafe(6)
     expiry = datetime.now() + timedelta(hours=4)
 
-    TRIP_AUTH[trip_id] = {
-        "token": token,
-        "issued_to": "employee",
-        "expiry": expiry,
-        "mode": mode
-    }
+    # Store token and expiry directly in trip object
+    trip.token = token
+    trip.token_expiry = expiry
+    trip.token_mode = mode
 
     # Generate QR if requested
     if mode == "qr":
@@ -58,30 +54,36 @@ def generate_qr_image(token: str) -> str:
     img.save(buffered, format="PNG")
     return base64.b64encode(buffered.getvalue()).decode("utf-8")
 
-def driver_authenticate_trip(trip_id: str, token: str):
+def driver_authenticate_trip(trip_id: str, token: str) -> str:
     """
     The driver enters or scans the token to start the trip.
     """
     trip = next((t for t in TRIP_REQUESTS if t.request_id == trip_id), None)
-    auth_info = TRIP_AUTH.get(trip_id)
 
     if not trip or trip.status != "allocated":
         return f"Trip {trip_id} cannot be started."
 
-    if not auth_info:
+    if not getattr(trip, "token", None) or not getattr(trip, "token_expiry", None):
         return "No token has been issued yet."
 
-    if datetime.now() > auth_info["expiry"]:
-        del TRIP_AUTH[trip_id]
+    if datetime.now() > trip.token_expiry:
+        trip.token = None
+        trip.token_expiry = None
+        trip.token_mode = None
         return "Token expired. Please request a new one."
 
-    if token != auth_info["token"]:
+    if token != trip.token:
         return "Invalid token."
 
     # Start the trip
     trip.status = "ongoing"
     trip.start_time = datetime.now()
-    del TRIP_AUTH[trip_id]
+
+    # Clear token after successful authentication
+    trip.token = None
+    trip.token_expiry = None
+    trip.token_mode = None
+
     return f"Trip {trip_id} has started at {trip.start_time}."
 
 def end_trip(trip_id: str) -> str:

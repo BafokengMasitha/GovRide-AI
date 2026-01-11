@@ -3,8 +3,11 @@ from typing import Optional
 import random
 from .models import TripRequest, User, Vehicle
 from .trip_request import TRIP_REQUESTS, VEHICLE_POOL, EMPLOYEES
+from .monitoring import generate_trip_token  # <-- Use token for trip auth
 
-# Mock data for demonstration
+# ----------------------------
+# Mock Data
+# ----------------------------
 ADMIN_MANAGERS = [
     User("A001", "Mampho Nthunya", "admin_manager", "M001"),
     User("A002", "Lerato Moeti", "admin_manager", "M002"),
@@ -19,11 +22,11 @@ DRIVERS = [
     User("D002", "Lineo Seeiso", "driver", "MFM001"),
 ]
 
-
+# ----------------------------
+# Admin logic
+# ----------------------------
 def get_admin_manager_for_employee(user_id: str) -> Optional[User]:
-    """
-    Finds the admin manager for the employee's ministry.
-    """
+    """Finds the admin manager for the employee's ministry."""
     employee = next((u for u in EMPLOYEES if u.user_id == user_id), None)
     if not employee:
         return None
@@ -31,9 +34,7 @@ def get_admin_manager_for_employee(user_id: str) -> Optional[User]:
 
 
 def admin_approve_trip(request_id: str, approve: bool) -> str:
-    """
-    Admin Manager approves or rejects the trip based on trip details.
-    """
+    """Admin Manager approves or rejects the trip."""
     trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
     if not trip:
         return f"Trip {request_id} not found."
@@ -51,35 +52,12 @@ def admin_approve_trip(request_id: str, approve: bool) -> str:
         return f"Trip {trip.request_id} rejected by {admin_manager.name}."
 
 
-def fleet_manager_confirm_trip(request_id: str, vehicle_id: Optional[str] = None, driver_id: Optional[str] = None):
-    """
-    Fleet Manager confirms or modifies the system recommendation.
-    """
-    trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
-    if not trip or trip.status != "approved":
-        return f"Trip {request_id} not available for allocation."
-
-    # Choose or modify vehicle
-    vehicle = next((v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id), None) if vehicle_id else VEHICLE_POOL[0]
-    driver = next((d for d in DRIVERS if d.user_id == driver_id), None) if driver_id else random.choice(DRIVERS)
-
-    trip.status = "allocated"
-    trip.assigned_vehicle = vehicle.registration_number if vehicle else None
-    trip.assigned_driver = driver.name if driver else None
-    trip.recommended_by_fleet_manager = FLEET_MANAGERS[0].name
-    trip.security_pin = generate_security_pin(trip.request_id)
-
-    return {
-        "trip_id": trip.request_id,
-        "vehicle": trip.assigned_vehicle,
-        "driver": trip.assigned_driver,
-        "security_pin": trip.security_pin,
-    }
-
-def fleet_manager_confirm_trip(request_id: str, fleet_manager_id: str, vehicle_id: Optional[str] = None, driver_id: Optional[str] = None):
-    """
-    Fleet Manager confirms or modifies the system recommendation.
-    """
+# ----------------------------
+# Fleet Manager Allocation
+# ----------------------------
+def fleet_manager_confirm_trip(request_id: str, fleet_manager_id: str,
+                               vehicle_id: Optional[str] = None, driver_id: Optional[str] = None):
+    """Fleet Manager confirms or modifies the system recommendation."""
     trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
     if not trip or trip.status != "approved":
         return f"Trip {request_id} not available for allocation."
@@ -88,30 +66,27 @@ def fleet_manager_confirm_trip(request_id: str, fleet_manager_id: str, vehicle_i
     if not fleet_manager:
         return f"Fleet Manager with ID {fleet_manager_id} not found."
 
-    # Choose vehicle and driver (either from parameters or defaults)
     vehicle = next((v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id), None) if vehicle_id else VEHICLE_POOL[0]
     driver = next((d for d in DRIVERS if d.user_id == driver_id), None) if driver_id else random.choice(DRIVERS)
 
-    # Update trip
     trip.status = "allocated"
     trip.assigned_vehicle = vehicle.registration_number if vehicle else None
     trip.assigned_driver = driver.name if driver else None
     trip.recommended_by_fleet_manager = fleet_manager.name
-    trip.security_pin = generate_security_pin(trip.request_id)
+    # Generate token for employee to share with driver
+    trip.token = generate_trip_token(trip.request_id)
 
     return {
         "trip_id": trip.request_id,
         "vehicle": trip.assigned_vehicle,
         "driver": trip.assigned_driver,
         "fleet_manager": fleet_manager.name,
-        "security_pin": trip.security_pin,
+        "trip_token": trip.token,  # <- use this instead of old PIN
     }
 
 
 def rerecommend_trip(request_id: str, new_vehicle_id: Optional[str] = None, new_driver_id: Optional[str] = None):
-    """
-    Fleet Manager can re-recommend a new vehicle or driver after initial allocation.
-    """
+    """Fleet Manager manually re-recommends vehicle/driver."""
     trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
     if not trip:
         return f"Trip {request_id} not found."
@@ -128,9 +103,20 @@ def rerecommend_trip(request_id: str, new_vehicle_id: Optional[str] = None, new_
     return f"Trip {trip.request_id} rerecommended with updates: vehicle={trip.assigned_vehicle}, driver={trip.assigned_driver}."
 
 
-def generate_security_pin(request_id: str) -> str:
-    """
-    Generates a unique 4-digit PIN for trip verification.
-    """
-    random.seed(request_id)
-    return str(random.randint(1000, 9999))
+def auto_rerecommend_trip(request_id: str):
+    """System automatically re-runs recommendation for vehicle/driver."""
+    from .trip_request import recommend_vehicle
+
+    trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
+    if not trip:
+        return f"Trip {request_id} not found."
+
+    if trip.status not in ["approved", "allocated"]:
+        return f"Trip {trip.request_id} cannot be auto re-recommended in its current state ({trip.status})."
+
+    # Automatically pick a vehicle
+    new_vehicle = recommend_vehicle(trip)
+    trip.assigned_vehicle = new_vehicle.registration_number
+    trip.recommended_by_fleet_manager = FLEET_MANAGERS[0].name
+
+    return f"System automatically re-recommended vehicle {new_vehicle.registration_number} for trip {trip.request_id}."

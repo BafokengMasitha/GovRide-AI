@@ -38,9 +38,6 @@ class Vehicle:
 
 @dataclass
 class TripRequest:
-    """
-    Represents a vehicle trip request made by a government employee.
-    """
     request_id: str
     user_id: str
     pickup_location: str
@@ -55,4 +52,4 @@ class TripRequest:
     end_time: Optional[datetime] = None
     approved_by_admin: Optional[str] = None
     recommended_by_fleet_manager: Optional[str] = None
-    security_pin: Optional[str] = None
+    token: Optional[str] = None  
