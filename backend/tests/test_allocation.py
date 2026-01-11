@@ -1,7 +1,11 @@
-from fleet_management.allocation import admin_approve_trip, fleet_manager_confirm_trip, generate_security_pin
+
+# ----------------------------
+# test_allocation.py
+# ----------------------------
+from datetime import datetime
+from fleet_management.allocation import admin_approve_trip, fleet_manager_confirm_trip, rerecommend_trip
 from fleet_management.trip_request import TRIP_REQUESTS
 from fleet_management.models import TripRequest
-from datetime import datetime
 
 def setup_module(module):
     """Create a dummy trip for allocation tests."""
@@ -24,10 +28,20 @@ def test_admin_approve_trip():
 def test_fleet_manager_confirm_trip():
     allocation_info = fleet_manager_confirm_trip("TR002", fleet_manager_id="F001")
     assert allocation_info["trip_id"] == "TR002"
-    assert "security_pin" in allocation_info
-    assert len(allocation_info["security_pin"]) == 4
+    assert "trip_token" in allocation_info
+    token_info = allocation_info["trip_token"]
+    assert isinstance(token_info, dict)
+    assert token_info["mode"] in ["qr", "text"]
+    assert token_info["token_validity_hours"] == 4
 
-def test_generate_security_pin_consistency():
-    pin1 = generate_security_pin("TR002")
-    pin2 = generate_security_pin("TR002")
-    assert pin1 == pin2  # PIN should be deterministic
+    if token_info["mode"] == "text":
+        assert len(token_info["token"]) >= 6
+    elif token_info["mode"] == "qr":
+        assert "qr_code_base64" in token_info
+        assert len(token_info["qr_code_base64"]) > 100  # QR should be big
+
+
+def test_rerecommend_trip():
+    response = rerecommend_trip("TR002", new_driver_id="D002")
+    assert "rerecommended" in response
+    assert TRIP_REQUESTS[0].assigned_driver == "Lineo Seeiso"

@@ -1,9 +1,12 @@
+
+# ----------------------------
+# test_monitoring.py
+# ----------------------------
 from datetime import datetime
 from fleet_management.monitoring import (
-    generate_auth_token,
+    generate_trip_token,
     driver_authenticate_trip,
-    end_trip,
-    TRIP_AUTH
+    end_trip
 )
 from fleet_management.trip_request import TRIP_REQUESTS
 from fleet_management.models import TripRequest
@@ -11,7 +14,6 @@ from fleet_management.models import TripRequest
 def setup_module(module):
     """Prepare a trip for authentication."""
     TRIP_REQUESTS.clear()
-    TRIP_AUTH.clear()
     trip = TripRequest(
         request_id="TR003",
         user_id="U001",
@@ -23,20 +25,21 @@ def setup_module(module):
     )
     TRIP_REQUESTS.append(trip)
 
-def test_generate_auth_token_qr():
+def test_generate_trip_token_qr():
     """Employee generates a QR token."""
-    response = generate_auth_token("TR003", mode="qr")
+    response = generate_trip_token("TR003", mode="qr")
     assert response["mode"] == "qr"
     assert "qr_code_base64" in response
     assert response["token_validity_hours"] == 4
+    assert hasattr(TRIP_REQUESTS[0], "token") and TRIP_REQUESTS[0].token is not None
 
 def test_driver_authenticate_trip_success():
     """Driver uses the employee's token to start the trip."""
-    # Get the active token from memory
-    token = TRIP_AUTH["TR003"]["token"]
+    trip = TRIP_REQUESTS[0]
+    token = trip.token
     response = driver_authenticate_trip("TR003", token)
     assert "has started" in response
-    assert TRIP_REQUESTS[0].status == "ongoing"
+    assert trip.status == "ongoing"
 
 def test_end_trip():
     """Trip should be marked as completed."""
