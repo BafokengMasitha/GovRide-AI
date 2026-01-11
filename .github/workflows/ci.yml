@@ -31,4 +31,5 @@ jobs:
       - name: Run backend tests
         run: |
           cd backend
+          export PYTHONPATH=$(pwd)
           pytest tests/
