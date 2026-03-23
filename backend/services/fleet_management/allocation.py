@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 import random
 from .models import TripRequest, User, Vehicle
-from .trip_request import TRIP_REQUESTS, VEHICLE_POOL, EMPLOYEES
+from .engines.trip_request_processor import TRIP_REQUESTS, VEHICLE_POOL, EMPLOYEES
 from .monitoring import generate_trip_token  # <-- Use token for trip auth
 
 # ----------------------------
@@ -105,7 +105,7 @@ def rerecommend_trip(request_id: str, new_vehicle_id: Optional[str] = None, new_
 
 def auto_rerecommend_trip(request_id: str):
     """System automatically re-runs recommendation for vehicle/driver."""
-    from .trip_request import recommend_vehicle
+    from .engines.trip_request_processor import recommend_vehicle
 
     trip = next((t for t in TRIP_REQUESTS if t.request_id == request_id), None)
     if not trip:

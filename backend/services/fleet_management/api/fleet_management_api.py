@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from datetime import datetime
-from fleet_management.trip_request import create_trip_request, recommend_vehicle
+from services.fleet_management.engines.trip_request_processor import create_trip_request, recommend_vehicle
 from fleet_management.allocation import admin_approve_trip, fleet_manager_confirm_trip, rerecommend_trip
 from fleet_management.monitoring import authenticate_trip, end_trip
 

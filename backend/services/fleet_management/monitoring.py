@@ -5,7 +5,7 @@ import qrcode
 from io import BytesIO
 from datetime import datetime, timedelta
 from .models import TripRequest
-from .trip_request import TRIP_REQUESTS
+from .engines.trip_request_processor import TRIP_REQUESTS
 
 def generate_trip_token(trip_id: str, mode="qr") -> dict | str:
     """
