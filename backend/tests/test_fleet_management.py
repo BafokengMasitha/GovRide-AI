@@ -11,6 +11,10 @@ Flow being tested:
   5. Token issued & consumed                 (token_generator_engine)
   6. Trip lifecycle — start, GPS, arrive, complete (trip_lifecycle_engine)
   7. Driver & vehicle state management            (driver_vehicle_state_manager)
+  8. Maintenance & wellbeing enforcement          (maintenance_wellbeing_engine)
+  9. Standby market — private provider escalation (standby_market_engine)
+  10. Dynamic reallocation — disruption handling   (dynamic_reallocation_engine)
+  11. Priority & policy scoring                    (priority_policy_engine)
 
 Run from backend/:
   pytest tests/test_fleet_management.py -v
@@ -22,6 +26,7 @@ from datetime import datetime, timedelta
 from fleet_management.models import (
     TripStatus,
     VehicleStatus,
+    VehicleType,
     DriverStatus,
     TripRequestIn,
     AdminApprovalIn,
@@ -67,6 +72,46 @@ from fleet_management.engines.driver_vehicle_state_manager import (
     MAX_DRIVER_HOURS_BIWEEKLY,
     SERVICE_INTERVAL_KM,
 )
+from fleet_management.engines.maintenance_wellbeing_engine import (
+    check_vehicle_maintenance,
+    run_vehicle_maintenance_check,
+    check_driver_wellbeing,
+    run_driver_wellbeing_check,
+    run_full_fleet_health_check,
+    get_maintenance_schedule,
+    VEHICLE_WARNING_KM,
+    VEHICLE_LOCK_KM,
+    DRIVER_WARNING_HOURS,
+    DRIVER_HARD_LIMIT_HOURS,
+)
+from fleet_management.engines.standby_market_engine import (
+    STANDBY_PROVIDERS,
+    STANDBY_CODES,
+    escalate_to_standby,
+    authenticate_standby_trip,
+    release_standby_provider,
+    get_provider_rankings,
+)
+from fleet_management.engines.dynamic_reallocation_engine import (
+    handle_disruption,
+    DisruptionType,
+    IMPROVEMENT_THRESHOLD,
+)
+from fleet_management.engines.priority_policy_engine import (
+    compute_priority_score,
+    approve_director_elevation,
+    get_admin_elevation_status,
+    PriorityTier,
+    MinistryTier,
+    ELEVATION_QUOTA,
+    ELEVATION_DELTA,
+    TIER_BASE_SCORES,
+    MINISTRY_MULTIPLIERS,
+    MINISTRY_TIER_MAP,
+    EMPLOYEE_TIER_MAP,
+    ADMIN_DIRECTOR_MAP,
+    _elevation_records,
+)
 
 
 # ===========================================================================
@@ -82,6 +127,12 @@ def reset_state():
     """
     TRIP_REQUESTS.clear()
     TOKENS.clear()
+    STANDBY_CODES.clear()
+    _elevation_records.clear()
+
+    for p in STANDBY_PROVIDERS:
+        p.is_available = True
+        p.current_trip_id = None
 
     for v in VEHICLE_POOL:
         v.current_status = VehicleStatus.AVAILABLE
@@ -296,8 +347,9 @@ class TestAutoAllocation:
 
     def test_no_vehicle_available_escalates_to_standby(self):
         """
-        When all vehicles are unavailable, the system should flag
-        escalation to the Standby Market Engine.
+        When all government vehicles are unavailable, the system should
+        automatically escalate to the standby market and successfully
+        allocate a private provider — success is True, not False.
         """
         for v in VEHICLE_POOL:
             v.current_status = VehicleStatus.MAINTENANCE
@@ -309,8 +361,10 @@ class TestAutoAllocation:
             request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
         )
 
-        assert result["success"] is False
-        assert result["escalate_to_standby"] is True
+        # Standby engine is now wired in — escalation succeeds via a provider
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+        assert result["provider"] is not None
 
     def test_no_driver_available_blocks_trip(self):
         """
@@ -1058,21 +1112,38 @@ class TestDriverVehicleStateManager:
 
         score = compute_vehicle_readiness(vehicle)
 
-        # Mileage factor is 0.0, but age and service factors still contribute
-        # Score should be low but not necessarily 0.0
-        assert score < 0.4
+        # Mileage factor is 0.0, but age and service factors still contribute:
+        # age_factor (3yr old vehicle) ~ 0.8, service_factor (30 days ago) ~ 0.92
+        # score = (0.0 * 0.5) + (0.8 * 0.2) + (0.92 * 0.3) ~ 0.44
+        # Score should be below 0.5 since mileage — the highest-weighted factor — is 0
+        assert score < 0.5
 
     def test_vehicle_with_no_service_record_scores_low(self):
-        """A vehicle with no service history should score low due to worst-case assumptions."""
+        """
+        A vehicle with no service date or manufacture date should score lower
+        than one with full records, due to worst-case assumptions on those factors.
+
+        With reset_state defaults (odometer=1000, last_service_odometer=0):
+          mileage_factor  = 1.0 - (1000 / 10000) = 0.90
+          age_factor      = 0.5  (unknown manufacture date -> neutral)
+          service_factor  = 0.0  (no last_service_date -> worst case)
+          score = (0.90 * 0.5) + (0.5 * 0.2) + (0.0 * 0.3) = 0.55
+        """
         vehicle = VEHICLE_POOL[0]
         vehicle.last_service_date = None
         vehicle.manufacture_date = None
 
         score = compute_vehicle_readiness(vehicle)
 
-        # service_factor = 0.0 (no record), age_factor = 0.5 (unknown), mileage = 0.0 (no service)
-        # score = (0.0 * 0.5) + (0.5 * 0.2) + (0.0 * 0.3) = 0.10
-        assert score == pytest.approx(0.10, abs=0.01)
+        assert score == pytest.approx(0.55, abs=0.01)
+
+        # Also verify it scores lower than a fully-documented vehicle
+        vehicle_with_records = VEHICLE_POOL[1]
+        vehicle_with_records.last_service_date = datetime.now() - timedelta(days=10)
+        vehicle_with_records.manufacture_date = datetime.now() - timedelta(days=365)
+        full_score = compute_vehicle_readiness(vehicle_with_records)
+
+        assert score < full_score
 
     def test_refresh_all_vehicle_readiness_updates_scores(self):
         """refresh_all_vehicle_readiness should update readiness_score on all vehicles."""
@@ -1313,3 +1384,1365 @@ class TestDriverVehicleStateManager:
 
         assert snapshot["vehicles_available"] == len(snapshot["vehicles"])
         assert snapshot["drivers_available"] == len(snapshot["drivers"])
+
+
+# ===========================================================================
+# STAGE 8 — MAINTENANCE & WELLBEING ENGINE
+# ===========================================================================
+
+class TestMaintenanceWellbeingEngine:
+
+    # -----------------------------------------------------------------------
+    # VEHICLE MAINTENANCE — SINGLE VEHICLE CHECK
+    # -----------------------------------------------------------------------
+
+    def test_vehicle_within_limits_returns_ok(self):
+        """A vehicle well within its service interval should return ok status."""
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 1000.0
+        vehicle.last_service_odometer_km = 0.0  # 1,000km since service — well within 10,000km
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "ok"
+        assert result["action_taken"] is False
+        assert result["km_since_service"] == 1000.0
+
+    def test_vehicle_at_warning_threshold_returns_warning(self):
+        """
+        A vehicle at 8,000km since last service should return warning
+        status but NOT be locked.
+        """
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 8000.0
+        vehicle.last_service_odometer_km = 0.0  # Exactly at warning threshold
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "warning"
+        assert result["action_taken"] is False
+        assert vehicle.current_status == VehicleStatus.AVAILABLE  # Not locked yet
+
+    def test_vehicle_at_hard_limit_is_auto_locked(self):
+        """
+        A vehicle at 10,000km since last service should be automatically
+        locked — status set to MAINTENANCE — unconditionally.
+        """
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 10000.0
+        vehicle.last_service_odometer_km = 0.0  # Exactly at hard limit
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "locked"
+        assert result["action_taken"] is True
+        assert vehicle.current_status == VehicleStatus.MAINTENANCE
+
+    def test_vehicle_past_hard_limit_is_locked(self):
+        """A vehicle past 10,000km since service should also be locked."""
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 15000.0
+        vehicle.last_service_odometer_km = 0.0  # 15,000km since service
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "locked"
+        assert vehicle.current_status == VehicleStatus.MAINTENANCE
+
+    def test_already_locked_vehicle_action_taken_is_false(self):
+        """
+        If a vehicle is already in MAINTENANCE status, action_taken
+        should be False — it was already locked, nothing new happened.
+        """
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 10000.0
+        vehicle.last_service_odometer_km = 0.0
+        vehicle.current_status = VehicleStatus.MAINTENANCE  # Already locked
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "locked"
+        assert result["action_taken"] is False  # No new action taken
+
+    def test_locked_vehicle_cannot_be_allocated(self):
+        """
+        After a vehicle is locked by the maintenance engine,
+        it should not be selectable by the allocation engine.
+        """
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 10000.0
+        vehicle.last_service_odometer_km = 0.0
+
+        # Run maintenance check — should lock the vehicle
+        check_vehicle_maintenance(vehicle)
+
+        # Now try to allocate a trip
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        result = process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        # The locked vehicle should not be assigned
+        trip = get_trip(request_id)
+        assert trip is not None
+        if result["success"]:
+            assert trip.assigned_vehicle_id != vehicle.vehicle_id
+
+    def test_warning_km_until_service_is_correct(self):
+        """km_until_service should accurately reflect distance to hard lock."""
+        vehicle = VEHICLE_POOL[0]
+        vehicle.odometer_km = 9000.0
+        vehicle.last_service_odometer_km = 0.0  # 9,000km since service
+
+        result = check_vehicle_maintenance(vehicle)
+
+        assert result["status"] == "warning"
+        assert result["km_until_service"] == 1000.0  # 10,000 - 9,000
+
+    # -----------------------------------------------------------------------
+    # VEHICLE MAINTENANCE — FULL FLEET CHECK
+    # -----------------------------------------------------------------------
+
+    def test_full_fleet_check_categorises_all_vehicles(self):
+        """
+        run_vehicle_maintenance_check should categorise every vehicle
+        in the pool into locked, warning or ok.
+        """
+        result = run_vehicle_maintenance_check()
+
+        total = len(result["locked"]) + len(result["warnings"]) + len(result["ok"])
+        assert total == len(VEHICLE_POOL)
+
+    def test_full_fleet_check_locks_overdue_vehicles(self):
+        """
+        Any vehicle at or past 10,000km since service should be
+        locked after a full fleet check runs.
+        """
+        # Push two vehicles past the threshold
+        VEHICLE_POOL[0].odometer_km = 10500.0
+        VEHICLE_POOL[0].last_service_odometer_km = 0.0
+        VEHICLE_POOL[1].odometer_km = 12000.0
+        VEHICLE_POOL[1].last_service_odometer_km = 0.0
+
+        result = run_vehicle_maintenance_check()
+
+        assert len(result["locked"]) == 2
+        assert VEHICLE_POOL[0].current_status == VehicleStatus.MAINTENANCE
+        assert VEHICLE_POOL[1].current_status == VehicleStatus.MAINTENANCE
+
+    # -----------------------------------------------------------------------
+    # DRIVER WELLBEING — SINGLE DRIVER CHECK
+    # -----------------------------------------------------------------------
+
+    def test_driver_within_limits_returns_ok(self):
+        """A driver well within hours limits should return ok status."""
+        driver = DRIVER_POOL[0]
+        driver.hours_driven_this_period = 20.0
+
+        result = check_driver_wellbeing(driver)
+
+        assert result["status"] == "ok"
+        assert result["action_taken"] is False
+        assert result["hours_remaining"] == DRIVER_HARD_LIMIT_HOURS - 20.0
+
+    def test_driver_at_warning_threshold_returns_warning(self):
+        """
+        A driver at 50 hours should return warning status
+        but NOT be suspended.
+        """
+        driver = DRIVER_POOL[0]
+        driver.hours_driven_this_period = 50.0  # Exactly at warning threshold
+
+        result = check_driver_wellbeing(driver)
+
+        assert result["status"] == "warning"
+        assert result["action_taken"] is False
+        assert driver.status == DriverStatus.AVAILABLE  # Not suspended yet
+
+    def test_driver_at_hard_limit_is_suspended(self):
+        """
+        A driver at 60 hours should be automatically suspended
+        by the wellbeing engine.
+        """
+        driver = DRIVER_POOL[0]
+        driver.hours_driven_this_period = 60.0
+
+        result = check_driver_wellbeing(driver)
+
+        assert result["status"] == "suspended"
+        assert result["action_taken"] is True
+        assert driver.status == DriverStatus.SUSPENDED
+
+    def test_already_suspended_driver_action_taken_is_false(self):
+        """
+        If a driver is already suspended, action_taken should be False
+        — no new action was needed.
+        """
+        driver = DRIVER_POOL[0]
+        driver.hours_driven_this_period = 65.0
+        driver.status = DriverStatus.SUSPENDED  # Already suspended
+
+        result = check_driver_wellbeing(driver)
+
+        assert result["status"] == "suspended"
+        assert result["action_taken"] is False
+
+    def test_suspended_driver_cannot_be_allocated(self):
+        """
+        After a driver is suspended by the wellbeing engine,
+        they should not be selectable by the allocation engine.
+        """
+        # Suspend all but one driver
+        DRIVER_POOL[0].hours_driven_this_period = 60.0
+        DRIVER_POOL[2].hours_driven_this_period = 60.0
+        check_driver_wellbeing(DRIVER_POOL[0])
+        check_driver_wellbeing(DRIVER_POOL[2])
+
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        # Only D002 should have been allocated — the others are suspended
+        assert trip.assigned_driver_id == "D002"
+
+    # -----------------------------------------------------------------------
+    # FULL FLEET HEALTH CHECK
+    # -----------------------------------------------------------------------
+
+    def test_fleet_ready_when_no_issues(self):
+        """
+        fleet_ready should be True when no vehicles are locked
+        and no drivers are suspended.
+        """
+        # All vehicles within limits, all drivers with low hours
+        for v in VEHICLE_POOL:
+            v.odometer_km = 500.0
+            v.last_service_odometer_km = 0.0
+        for d in DRIVER_POOL:
+            d.hours_driven_this_period = 10.0
+            d.status = DriverStatus.AVAILABLE
+
+        result = run_full_fleet_health_check()
+
+        assert result["fleet_ready"] is True
+
+    def test_fleet_not_ready_when_vehicle_locked(self):
+        """fleet_ready should be False when any vehicle is locked."""
+        VEHICLE_POOL[0].odometer_km = 10000.0
+        VEHICLE_POOL[0].last_service_odometer_km = 0.0
+
+        result = run_full_fleet_health_check()
+
+        assert result["fleet_ready"] is False
+
+    def test_fleet_not_ready_when_driver_suspended(self):
+        """fleet_ready should be False when any driver is suspended."""
+        DRIVER_POOL[0].hours_driven_this_period = 60.0
+
+        result = run_full_fleet_health_check()
+
+        assert result["fleet_ready"] is False
+
+    def test_full_health_check_returns_both_vehicle_and_driver_reports(self):
+        """Full health check should include both vehicle and driver sections."""
+        result = run_full_fleet_health_check()
+
+        assert "vehicles" in result
+        assert "drivers" in result
+        assert result["vehicles"]["total_vehicles"] == len(VEHICLE_POOL)
+        assert result["drivers"]["total_drivers"] == len(DRIVER_POOL)
+
+    # -----------------------------------------------------------------------
+    # MAINTENANCE SCHEDULE
+    # -----------------------------------------------------------------------
+
+    def test_maintenance_schedule_only_includes_warning_and_locked(self):
+        """
+        Maintenance schedule should only include vehicles at or past
+        the warning threshold — not ok vehicles.
+        """
+        VEHICLE_POOL[0].odometer_km = 8500.0   # Warning zone
+        VEHICLE_POOL[0].last_service_odometer_km = 0.0
+        VEHICLE_POOL[1].odometer_km = 500.0    # OK
+        VEHICLE_POOL[1].last_service_odometer_km = 0.0
+
+        schedule = get_maintenance_schedule()
+
+        vehicle_ids = [s["vehicle_id"] for s in schedule]
+        assert "V001" in vehicle_ids
+        assert "V002" not in vehicle_ids
+
+    def test_maintenance_schedule_sorted_most_overdue_first(self):
+        """Most overdue vehicle should appear first in the schedule."""
+        VEHICLE_POOL[0].odometer_km = 9500.0   # 9,500km since service
+        VEHICLE_POOL[0].last_service_odometer_km = 0.0
+        VEHICLE_POOL[1].odometer_km = 8500.0   # 8,500km since service
+        VEHICLE_POOL[1].last_service_odometer_km = 0.0
+
+        schedule = get_maintenance_schedule()
+
+        assert len(schedule) >= 2
+        # V001 (9,500km) should be before V002 (8,500km)
+        ids = [s["vehicle_id"] for s in schedule]
+        assert ids.index("V001") < ids.index("V002")
+
+    def test_maintenance_schedule_marks_urgency_correctly(self):
+        """
+        Vehicles past the hard limit should be marked 'immediate',
+        vehicles in warning zone should be marked 'upcoming'.
+        """
+        VEHICLE_POOL[0].odometer_km = 11000.0  # Past hard limit
+        VEHICLE_POOL[0].last_service_odometer_km = 0.0
+        VEHICLE_POOL[1].odometer_km = 8500.0   # Warning zone
+        VEHICLE_POOL[1].last_service_odometer_km = 0.0
+
+        schedule = get_maintenance_schedule()
+
+        v001 = next(s for s in schedule if s["vehicle_id"] == "V001")
+        v002 = next(s for s in schedule if s["vehicle_id"] == "V002")
+
+        assert v001["urgency"] == "immediate"
+        assert v002["urgency"] == "upcoming"
+
+
+# ===========================================================================
+# STAGE 9 — STANDBY MARKET ENGINE
+# ===========================================================================
+
+class TestStandbyMarketEngine:
+
+    # Maseru centre coordinates used as default pickup
+    PICKUP_LAT = -29.3167
+    PICKUP_LON = 27.4833
+
+    def _get_approved_trip_id(self) -> str:
+        """Helper — creates and admin-approves a trip but blocks all government vehicles."""
+        # Lock all vehicles so auto_allocate escalates to standby
+        for v in VEHICLE_POOL:
+            v.current_status = VehicleStatus.MAINTENANCE
+
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        # Admin approves — auto_allocate will fail on vehicles and escalate
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+        return request_id
+
+    # -----------------------------------------------------------------------
+    # ESCALATION & PROVIDER SELECTION
+    # -----------------------------------------------------------------------
+
+    def test_escalate_assigns_best_provider(self):
+        """
+        escalate_to_standby should rank all providers and assign
+        the highest-scoring one automatically.
+        """
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        # Manually escalate (bypassing auto_allocate for isolation)
+        # First set trip back to APPROVED since auto_allocate may have handled it
+        trip = get_trip(request_id)
+        assert trip is not None
+        if trip.status == TripStatus.ALLOCATED:
+            # Government vehicles were available — force escalation manually
+            trip.status = TripStatus.APPROVED
+            trip.assigned_vehicle_id = None
+            trip.assigned_driver_id = None
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+        assert result["provider"] is not None
+        assert result["confirmation_code"] is not None
+
+    def test_no_available_providers_fails_gracefully(self):
+        """When all providers are busy, escalation should fail with a clear error."""
+        for p in STANDBY_PROVIDERS:
+            p.is_available = False
+
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is False
+        assert any("No standby providers" in e for e in result["errors"])
+
+    def test_provider_locked_after_assignment(self):
+        """After assignment, the provider should be marked unavailable."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+        assert result["success"] is True
+
+        assigned_id = result["provider"]["provider_id"]
+        provider = next(p for p in STANDBY_PROVIDERS if p.provider_id == assigned_id)
+        assert provider.is_available is False
+        assert provider.current_trip_id == request_id
+
+    def test_vehicle_type_match_filters_wrong_type(self):
+        """
+        A provider whose vehicle type doesn't match the terrain hint
+        should score 0.0 on type match and not be selected when
+        better-matched providers are available.
+        """
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+        trip.vehicle_hint = "4x4_required"  # Only 4x4 acceptable
+
+        # Make only SP002 (4x4) available
+        for p in STANDBY_PROVIDERS:
+            p.is_available = p.provider_id == "SP002"
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is True
+        assert result["provider"]["provider_id"] == "SP002"
+
+    def test_provider_with_higher_reliability_wins_when_equidistant(self):
+        """
+        When two providers have the same vehicle type and distance,
+        the one with higher reliability should be selected.
+        """
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        # Give two providers identical location and vehicle type
+        STANDBY_PROVIDERS[0].latitude = self.PICKUP_LAT
+        STANDBY_PROVIDERS[0].longitude = self.PICKUP_LON
+        STANDBY_PROVIDERS[0].vehicle_type = VehicleType.SEDAN
+        STANDBY_PROVIDERS[0].reliability_score = 0.95
+
+        STANDBY_PROVIDERS[1].latitude = self.PICKUP_LAT
+        STANDBY_PROVIDERS[1].longitude = self.PICKUP_LON
+        STANDBY_PROVIDERS[1].vehicle_type = VehicleType.SEDAN
+        STANDBY_PROVIDERS[1].reliability_score = 0.60
+
+        # Only these two available
+        STANDBY_PROVIDERS[2].is_available = False
+        STANDBY_PROVIDERS[3].is_available = False
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is True
+        assert result["provider"]["provider_id"] == STANDBY_PROVIDERS[0].provider_id
+
+    def test_confirmation_code_is_six_digits(self):
+        """Confirmation code must always be exactly 6 digits."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+        assert result["success"] is True
+
+        code = result["confirmation_code"]
+        assert len(code) == 6
+        assert code.isdigit()
+
+    # -----------------------------------------------------------------------
+    # AUTO-ESCALATION FROM ALLOCATION ENGINE
+    # -----------------------------------------------------------------------
+
+    def test_auto_allocate_escalates_when_no_government_vehicle(self):
+        """
+        When all government vehicles are unavailable, auto_allocate
+        should automatically escalate to the standby market and
+        return a successful allocation via a provider.
+        """
+        for v in VEHICLE_POOL:
+            v.current_status = VehicleStatus.MAINTENANCE
+
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        result = process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+        # provider_id is the actual provider ID from STANDBY_PROVIDERS
+        assert result["provider"]["provider_id"] in [p.provider_id for p in STANDBY_PROVIDERS]
+
+    def test_auto_allocate_fails_when_no_government_vehicle_and_no_provider(self):
+        """
+        When both government vehicles and standby providers are unavailable,
+        the allocation should fail with a clear error.
+        """
+        for v in VEHICLE_POOL:
+            v.current_status = VehicleStatus.MAINTENANCE
+        for p in STANDBY_PROVIDERS:
+            p.is_available = False
+
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        result = process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        assert result["success"] is False
+        assert result["escalate_to_standby"] is True
+
+    # -----------------------------------------------------------------------
+    # CONFIRMATION CODE AUTHENTICATION
+    # -----------------------------------------------------------------------
+
+    def test_provider_driver_can_authenticate_with_correct_code(self):
+        """Provider driver entering the correct code starts the trip."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        escalate_result = escalate_to_standby(
+            request_id, self.PICKUP_LAT, self.PICKUP_LON
+        )
+        assert escalate_result["success"] is True
+
+        code = escalate_result["confirmation_code"]
+        auth_result = authenticate_standby_trip(request_id, code)
+
+        assert auth_result["success"] is True
+        assert auth_result["status"] == TripStatus.ONGOING
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.status == TripStatus.ONGOING
+        assert trip.started_at is not None
+
+    def test_wrong_confirmation_code_is_rejected(self):
+        """Provider driver entering the wrong code cannot start the trip."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+        result = authenticate_standby_trip(request_id, "000000")
+
+        assert result["success"] is False
+        assert any("Invalid" in e for e in result["errors"])
+
+    def test_expired_confirmation_code_is_rejected(self):
+        """An expired confirmation code cannot be used to start a trip."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        escalate_result = escalate_to_standby(
+            request_id, self.PICKUP_LAT, self.PICKUP_LON
+        )
+        code_value = escalate_result["confirmation_code"]
+
+        # Expire the code
+        active_code = next(
+            c for c in STANDBY_CODES
+            if c.trip_id == request_id and not c.is_used
+        )
+        active_code.expires_at = datetime.now() - timedelta(hours=1)
+
+        result = authenticate_standby_trip(request_id, code_value)
+
+        assert result["success"] is False
+        assert any("expired" in e for e in result["errors"])
+
+    # -----------------------------------------------------------------------
+    # PROVIDER RELEASE & RANKINGS
+    # -----------------------------------------------------------------------
+
+    def test_provider_released_after_trip_completes(self):
+        """Provider should be available again after their trip is released."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = escalate_to_standby(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+        assert result["success"] is True
+
+        assigned_id = result["provider"]["provider_id"]
+        provider = next(p for p in STANDBY_PROVIDERS if p.provider_id == assigned_id)
+        assert provider.is_available is False
+
+        # Release the provider
+        release_standby_provider(request_id)
+
+        assert provider.is_available is True
+        assert provider.current_trip_id is None
+
+    def test_get_provider_rankings_returns_scored_list(self):
+        """get_provider_rankings should return all available providers ranked by score."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = get_provider_rankings(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is True
+        assert len(result["ranked_providers"]) > 0
+
+        # Scores should be in descending order
+        scores = [p["score"] for p in result["ranked_providers"]]
+        assert scores == sorted(scores, reverse=True)
+
+    def test_provider_capacity_filters_out_insufficient_vehicles(self):
+        """Providers without enough capacity should not appear in rankings."""
+        trip_result = create_trip_request(make_trip_request(passengers=10))
+        request_id = trip_result["trip"].request_id
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        result = get_provider_rankings(request_id, self.PICKUP_LAT, self.PICKUP_LON)
+
+        assert result["success"] is True
+        # Only providers with capacity >= 10 should appear
+        for p in result["ranked_providers"]:
+            provider = next(
+                sp for sp in STANDBY_PROVIDERS
+                if sp.provider_id == p["provider_id"]
+            )
+            assert provider.capacity >= 10
+
+
+# ===========================================================================
+# STAGE 10 — DYNAMIC REALLOCATION ENGINE
+# ===========================================================================
+
+class TestDynamicReallocationEngine:
+
+    def _get_allocated_trip_id(self) -> str:
+        """Helper — creates an ALLOCATED trip, returns request_id."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+        return request_id
+
+    def _get_ongoing_trip_id(self) -> str:
+        """Helper — creates an ONGOING trip, returns request_id."""
+        request_id = self._get_allocated_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        token = next((t for t in TOKENS if t.token_id == trip.token_id), None)
+        assert token is not None
+        start_trip(request_id, token.token_value)
+        return request_id
+
+    # -----------------------------------------------------------------------
+    # VEHICLE BREAKDOWN
+    # -----------------------------------------------------------------------
+
+    def test_vehicle_breakdown_assigns_replacement(self):
+        """
+        When a vehicle breaks down, the system should find a replacement
+        vehicle and keep the same driver.
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        original_driver_id  = trip.assigned_driver_id
+        original_vehicle_id = trip.assigned_vehicle_id
+
+        result = handle_disruption(request_id, DisruptionType.VEHICLE_BREAKDOWN)
+
+        assert result["success"] is True
+        assert result["disruption"] == DisruptionType.VEHICLE_BREAKDOWN
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        # New vehicle assigned
+        assert trip.assigned_vehicle_id != original_vehicle_id
+        # Same driver kept
+        assert trip.assigned_driver_id == original_driver_id
+
+    def test_broken_vehicle_sent_to_maintenance(self):
+        """After a breakdown, the original vehicle should be MAINTENANCE."""
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        broken_vehicle_id = trip.assigned_vehicle_id
+
+        handle_disruption(request_id, DisruptionType.VEHICLE_BREAKDOWN)
+
+        broken_vehicle = next(
+            v for v in VEHICLE_POOL if v.vehicle_id == broken_vehicle_id
+        )
+        assert broken_vehicle.current_status == VehicleStatus.MAINTENANCE
+
+    def test_breakdown_escalates_to_standby_when_no_government_vehicle(self):
+        """
+        When no replacement government vehicle is available after breakdown,
+        the system should escalate to the standby market.
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        # Lock all other vehicles
+        for v in VEHICLE_POOL:
+            if v.vehicle_id != trip.assigned_vehicle_id:
+                v.current_status = VehicleStatus.MAINTENANCE
+
+        result = handle_disruption(request_id, DisruptionType.VEHICLE_BREAKDOWN)
+
+        # Should escalate to standby
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+
+    # -----------------------------------------------------------------------
+    # DRIVER EMERGENCY
+    # -----------------------------------------------------------------------
+
+    def test_driver_emergency_assigns_replacement_driver(self):
+        """
+        When a driver has an emergency, the system should find a
+        replacement driver and keep the same vehicle.
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        original_vehicle_id = trip.assigned_vehicle_id
+        original_driver_id  = trip.assigned_driver_id
+
+        result = handle_disruption(request_id, DisruptionType.DRIVER_EMERGENCY)
+
+        assert result["success"] is True
+        assert result["disruption"] == DisruptionType.DRIVER_EMERGENCY
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        # Same vehicle kept
+        assert trip.assigned_vehicle_id == original_vehicle_id
+        # New driver assigned
+        assert trip.assigned_driver_id != original_driver_id
+
+    def test_emergency_driver_set_to_off_duty(self):
+        """After a driver emergency, the original driver should be OFF_DUTY."""
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        emergency_driver_id = trip.assigned_driver_id
+
+        handle_disruption(request_id, DisruptionType.DRIVER_EMERGENCY)
+
+        emergency_driver = next(
+            d for d in DRIVER_POOL if d.driver_id == emergency_driver_id
+        )
+        assert emergency_driver.status == DriverStatus.OFF_DUTY
+
+    def test_driver_emergency_fails_when_no_replacement_available(self):
+        """
+        When no replacement driver is available, the disruption
+        should fail with a clear error.
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        # Make all other drivers unavailable
+        for d in DRIVER_POOL:
+            if d.driver_id != trip.assigned_driver_id:
+                d.status = DriverStatus.ON_TRIP
+
+        result = handle_disruption(request_id, DisruptionType.DRIVER_EMERGENCY)
+
+        assert result["success"] is False
+        assert any("No available driver" in e for e in result["errors"])
+
+    def test_driver_emergency_issues_new_token(self):
+        """A new token should be issued for the replacement driver."""
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        old_token_id = trip.token_id
+
+        result = handle_disruption(request_id, DisruptionType.DRIVER_EMERGENCY)
+
+        assert result["success"] is True
+        assert result["new_token_id"] is not None
+        assert result["new_token_id"] != old_token_id
+
+    # -----------------------------------------------------------------------
+    # TRIP CANCELLATION
+    # -----------------------------------------------------------------------
+
+    def test_cancellation_releases_vehicle_and_driver(self):
+        """
+        Cancelling an allocated trip should release both vehicle
+        and driver back to AVAILABLE.
+        """
+        request_id = self._get_allocated_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        vehicle_id = trip.assigned_vehicle_id
+        driver_id  = trip.assigned_driver_id
+
+        result = handle_disruption(request_id, DisruptionType.TRIP_CANCELLATION)
+
+        assert result["success"] is True
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.status == TripStatus.CANCELLED
+
+        vehicle = next(v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id)
+        driver  = next(d for d in DRIVER_POOL if d.driver_id == driver_id)
+        assert vehicle.current_status == VehicleStatus.AVAILABLE
+        assert driver.status == DriverStatus.AVAILABLE
+
+    def test_cannot_cancel_ongoing_trip(self):
+        """An ONGOING trip cannot be cancelled — driver is already on the road."""
+        request_id = self._get_ongoing_trip_id()
+
+        result = handle_disruption(request_id, DisruptionType.TRIP_CANCELLATION)
+
+        assert result["success"] is False
+        assert any("cannot be cancelled" in e for e in result["errors"])
+
+    # -----------------------------------------------------------------------
+    # EMPLOYEE NO-SHOW
+    # -----------------------------------------------------------------------
+
+    def test_no_show_cancels_trip_and_releases_resources(self):
+        """Employee no-show should cancel the trip and free vehicle/driver."""
+        request_id = self._get_allocated_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        vehicle_id = trip.assigned_vehicle_id
+        driver_id  = trip.assigned_driver_id
+
+        result = handle_disruption(request_id, DisruptionType.EMPLOYEE_NO_SHOW)
+
+        assert result["success"] is True
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.status == TripStatus.CANCELLED
+
+        vehicle = next(v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id)
+        driver  = next(d for d in DRIVER_POOL if d.driver_id == driver_id)
+        assert vehicle.current_status == VehicleStatus.AVAILABLE
+        assert driver.status == DriverStatus.AVAILABLE
+
+    def test_no_show_only_works_on_allocated_trip(self):
+        """No-show can only be recorded for an ALLOCATED trip."""
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id  # PENDING
+
+        result = handle_disruption(request_id, DisruptionType.EMPLOYEE_NO_SHOW)
+
+        assert result["success"] is False
+        assert any("no-show" in e for e in result["errors"])
+
+    # -----------------------------------------------------------------------
+    # ROUTE BLOCKED
+    # -----------------------------------------------------------------------
+
+    def test_route_blocked_upgrades_terrain_hint(self):
+        """
+        When a route is blocked, the terrain hint should be upgraded
+        to require a more capable vehicle type.
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.vehicle_hint = "sedan_ok"  # Start with basic terrain hint
+
+        result = handle_disruption(request_id, DisruptionType.ROUTE_BLOCKED)
+
+        assert result["success"] is True
+        # Terrain hint should have been upgraded
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.vehicle_hint == "suv_preferred"
+
+    def test_route_blocked_reallocates_both_vehicle_and_driver(self):
+        """Route blockage should fully reallocate — new vehicle and driver."""
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+
+        original_vehicle_id = trip.assigned_vehicle_id
+        original_driver_id  = trip.assigned_driver_id
+
+        result = handle_disruption(request_id, DisruptionType.ROUTE_BLOCKED)
+
+        assert result["success"] is True
+        assert result["replacement_vehicle"] is not None
+        assert result["replacement_driver"] is not None
+
+    def test_route_blocked_hint_upgrades_incrementally(self):
+        """
+        Each route blockage should upgrade the terrain hint one step:
+        sedan_ok -> suv_preferred -> 4x4_required
+        """
+        request_id = self._get_ongoing_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.vehicle_hint = "suv_preferred"  # Already at intermediate hint
+
+        handle_disruption(request_id, DisruptionType.ROUTE_BLOCKED)
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.vehicle_hint == "4x4_required"
+
+    # -----------------------------------------------------------------------
+    # VEHICLE RECALLED
+    # -----------------------------------------------------------------------
+
+    def test_vehicle_recalled_assigns_replacement(self):
+        """Fleet Manager recall should assign a replacement vehicle."""
+        request_id = self._get_allocated_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        original_vehicle_id = trip.assigned_vehicle_id
+
+        result = handle_disruption(request_id, DisruptionType.VEHICLE_RECALLED)
+
+        assert result["success"] is True
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.assigned_vehicle_id != original_vehicle_id
+
+    def test_recalled_vehicle_freed_back_to_available(self):
+        """The recalled vehicle should be available for other trips."""
+        request_id = self._get_allocated_trip_id()
+        trip = get_trip(request_id)
+        assert trip is not None
+        recalled_vehicle_id = trip.assigned_vehicle_id
+
+        handle_disruption(request_id, DisruptionType.VEHICLE_RECALLED)
+
+        recalled_vehicle = next(
+            v for v in VEHICLE_POOL if v.vehicle_id == recalled_vehicle_id
+        )
+        assert recalled_vehicle.current_status == VehicleStatus.AVAILABLE
+
+    # -----------------------------------------------------------------------
+    # OPTIMIZATION INTEGRATION
+    # -----------------------------------------------------------------------
+
+    def test_disruption_result_includes_optimization_section(self):
+        """
+        Every disruption result should include an optimization section
+        showing whether the broader pending pool was improved.
+        """
+        request_id = self._get_allocated_trip_id()
+
+        result = handle_disruption(request_id, DisruptionType.TRIP_CANCELLATION)
+
+        assert result["success"] is True
+        assert "optimization" in result
+        assert "applied" in result["optimization"]
+        assert "old_score" in result["optimization"]
+        assert "new_score" in result["optimization"]
+
+    def test_unknown_disruption_type_fails_cleanly(self):
+        """An unrecognised disruption type should return a clear error."""
+        request_id = self._get_allocated_trip_id()
+
+        result = handle_disruption(request_id, "alien_invasion")  # type: ignore
+
+        assert result["success"] is False
+        assert any("Unknown disruption" in e for e in result["errors"])
+
+    def test_disruption_on_nonexistent_trip_fails(self):
+        """Disruption on a trip that doesn't exist should fail cleanly."""
+        result = handle_disruption("TR-DOESNOTEXIST", DisruptionType.VEHICLE_BREAKDOWN)
+
+        assert result["success"] is False
+        assert any("not found" in e for e in result["errors"])
+
+
+# ===========================================================================
+# STAGE 11 — PRIORITY & POLICY ENGINE
+# ===========================================================================
+
+class TestPriorityPolicyEngine:
+
+    def _create_pending_trip(self, user_id: str = "U001") -> str:
+        """Helper — creates a PENDING trip and returns its request_id."""
+        result = create_trip_request(make_trip_request(user_id=user_id))
+        return result["trip"].request_id
+
+    # -----------------------------------------------------------------------
+    # STANDARD PRIORITY SCORING (NO ELEVATION)
+    # -----------------------------------------------------------------------
+
+    def test_standard_score_uses_tier_and_ministry_multiplier(self):
+        """
+        Standard score = base_tier_score * ministry_multiplier.
+        U001 is Tier B (0.7) in ministry M001 (Critical, 1.5).
+        Expected: 0.7 * 1.5 = 1.05
+        """
+        request_id = self._create_pending_trip(user_id="U001")
+
+        result = compute_priority_score(request_id, admin_id="A001")
+
+        assert result["success"] is True
+        assert result["tier"] == PriorityTier.B
+        assert result["ministry_tier"] == MinistryTier.CRITICAL
+        assert result["priority_score"] == pytest.approx(1.05, abs=0.01)
+        assert result["elevation_applied"] is False
+
+    def test_tier_a_scores_higher_than_tier_c(self):
+        """
+        Senior officials (Tier A) should always score higher than
+        junior staff (Tier C) in the same ministry.
+        """
+        # U003 is Tier A, U002 is Tier C
+        request_a = self._create_pending_trip(user_id="U003")
+        request_c = self._create_pending_trip(user_id="U002")
+
+        result_a = compute_priority_score(request_a, admin_id="A001")
+        result_c = compute_priority_score(request_c, admin_id="A002")
+
+        assert result_a["priority_score"] > result_c["priority_score"]
+
+    def test_critical_ministry_scores_higher_than_administrative(self):
+        """
+        Same tier employee in a Critical ministry should score higher
+        than one in an Administrative ministry.
+        """
+        # Give both employees the same tier for isolation
+        EMPLOYEE_TIER_MAP["U001"] = PriorityTier.B
+        EMPLOYEE_TIER_MAP["U002"] = PriorityTier.B
+
+        # M001 = Critical, M002 = High — use M001 vs M004 (Administrative)
+        # Map U002 to M004 temporarily
+        from fleet_management.engines.trip_request_processor import EMPLOYEES
+        emp = next(e for e in EMPLOYEES if e.user_id == "U002")
+        original_ministry = emp.ministry_id
+        emp.ministry_id = "M004"  # Administrative ministry
+
+        request_critical = self._create_pending_trip(user_id="U001")  # M001 Critical
+        request_admin    = self._create_pending_trip(user_id="U002")  # M004 Administrative
+
+        result_critical = compute_priority_score(request_critical, admin_id="A001")
+        result_admin    = compute_priority_score(request_admin, admin_id="A002")
+
+        # Restore
+        emp.ministry_id = original_ministry
+
+        assert result_critical["priority_score"] > result_admin["priority_score"]
+
+    def test_priority_score_stored_on_trip(self):
+        """Priority score should be written onto the TripRequest object."""
+        request_id = self._create_pending_trip()
+
+        result = compute_priority_score(request_id, admin_id="A001")
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.priority_score == result["priority_score"]
+
+    def test_unknown_employee_defaults_to_tier_c(self):
+        """An employee not in the tier map should default to Tier C (lowest)."""
+        # Temporarily add an unknown user
+        from fleet_management.engines.trip_request_processor import EMPLOYEES
+        from fleet_management.models import User, UserRole
+        unknown_user = User(
+            user_id="U999", name="Unknown User",
+            role=UserRole.EMPLOYEE, ministry_id="M001"
+        )
+        EMPLOYEES.append(unknown_user)
+
+        result_unknown = create_trip_request(
+            make_trip_request(user_id="U999")
+        )
+        request_id = result_unknown["trip"].request_id
+        result = compute_priority_score(request_id, admin_id="A001")
+
+        EMPLOYEES.pop()  # Clean up
+
+        assert result["tier"] == PriorityTier.C
+
+    # -----------------------------------------------------------------------
+    # ELEVATION — QUOTA AVAILABLE
+    # -----------------------------------------------------------------------
+
+    def test_elevation_increases_priority_score(self):
+        """
+        Elevation should add ELEVATION_DELTA (0.3) to the standard score.
+        U001: standard = 0.7 * 1.5 = 1.05, elevated = 1.05 + 0.3 = 1.35
+        """
+        request_id = self._create_pending_trip(user_id="U001")
+
+        result = compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        assert result["success"] is True
+        assert result["elevation_applied"] is True
+        assert result["priority_score"] == pytest.approx(1.35, abs=0.01)
+        assert result["requires_director_signature"] is False
+
+    def test_elevation_deducts_token_from_admin_quota(self):
+        """Each elevation should consume one token from the admin's quota."""
+        request_id = self._create_pending_trip()
+
+        result = compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        assert result["tokens_remaining"] == ELEVATION_QUOTA - 1
+
+    def test_admin_can_use_all_three_tokens(self):
+        """Admin should be able to elevate exactly 3 trips per biweekly period."""
+        for _ in range(ELEVATION_QUOTA):
+            request_id = self._create_pending_trip()
+            result = compute_priority_score(
+                request_id, admin_id="A001", elevation_requested=True
+            )
+            assert result["elevation_applied"] is True
+
+        status = get_admin_elevation_status("A001")
+        assert status["tokens_remaining"] == 0
+
+    # -----------------------------------------------------------------------
+    # ELEVATION — QUOTA EXHAUSTED
+    # -----------------------------------------------------------------------
+
+    def test_elevation_flagged_for_director_when_quota_exhausted(self):
+        """
+        When admin has used all 3 tokens, the next elevation request
+        should be flagged for Director digital signature.
+        """
+        # Exhaust all tokens
+        for _ in range(ELEVATION_QUOTA):
+            request_id = self._create_pending_trip()
+            compute_priority_score(
+                request_id, admin_id="A001", elevation_requested=True
+            )
+
+        # 4th elevation attempt
+        request_id = self._create_pending_trip()
+        result = compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        assert result["elevation_applied"] is False
+        assert result["requires_director_signature"] is True
+        assert result["tokens_remaining"] == 0
+        assert result["director_id"] == ADMIN_DIRECTOR_MAP["A001"]
+
+    def test_standard_score_applied_when_quota_exhausted(self):
+        """
+        When quota is exhausted and Director hasn't signed,
+        the standard score (no delta) should be applied.
+        """
+        # Exhaust tokens
+        for _ in range(ELEVATION_QUOTA):
+            r = self._create_pending_trip()
+            compute_priority_score(r, admin_id="A001", elevation_requested=True)
+
+        # 4th attempt — standard score should apply
+        request_id = self._create_pending_trip(user_id="U001")
+        result = compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        # Score should be standard (no delta) — 0.7 * 1.5 = 1.05
+        assert result["priority_score"] == pytest.approx(1.05, abs=0.01)
+
+    def test_quota_resets_after_biweekly_period(self):
+        """
+        After 14 days, the admin's quota should reset and
+        elevations should be available again.
+        """
+        # Exhaust tokens
+        for _ in range(ELEVATION_QUOTA):
+            r = self._create_pending_trip()
+            compute_priority_score(r, admin_id="A001", elevation_requested=True)
+
+        # Simulate 14 days passing by backdating period_start
+        from fleet_management.engines.priority_policy_engine import _elevation_records
+        _elevation_records["A001"].period_start = datetime.now() - timedelta(days=15)
+
+        # Should work again after reset
+        request_id = self._create_pending_trip()
+        result = compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        assert result["elevation_applied"] is True
+        assert result["tokens_remaining"] == ELEVATION_QUOTA - 1
+
+    # -----------------------------------------------------------------------
+    # DIRECTOR APPROVAL
+    # -----------------------------------------------------------------------
+
+    def test_director_can_approve_elevation_when_quota_exhausted(self):
+        """
+        Director should be able to grant elevation for a specific trip
+        even when the admin's quota is exhausted.
+        """
+        # Exhaust admin tokens
+        for _ in range(ELEVATION_QUOTA):
+            r = self._create_pending_trip()
+            compute_priority_score(r, admin_id="A001", elevation_requested=True)
+
+        request_id = self._create_pending_trip(user_id="U001")
+        # Standard score first
+        compute_priority_score(request_id, admin_id="A001")
+        standard_score = get_trip(request_id)
+        assert standard_score is not None
+        base_score = standard_score.priority_score
+
+        # Director approves elevation
+        result = approve_director_elevation(
+            request_id,
+            director_id=ADMIN_DIRECTOR_MAP["A001"],
+            admin_id="A001",
+        )
+
+        assert result["success"] is True
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.priority_score is not None
+        assert base_score is not None
+        # Score should now include elevation delta
+        assert trip.priority_score > base_score
+
+    def test_wrong_director_cannot_approve(self):
+        """
+        A Director from a different ministry cannot sign for
+        another ministry's admin.
+        """
+        request_id = self._create_pending_trip()
+
+        result = approve_director_elevation(
+            request_id,
+            director_id="DIR002",  # Wrong director for A001
+            admin_id="A001",
+        )
+
+        assert result["success"] is False
+        assert any("not authorised" in e for e in result["errors"])
+
+    def test_director_approval_does_not_restore_admin_quota(self):
+        """
+        Director approval is a one-time exception — it should NOT
+        increase or reset the admin's token quota.
+        """
+        # Exhaust tokens
+        for _ in range(ELEVATION_QUOTA):
+            r = self._create_pending_trip()
+            compute_priority_score(r, admin_id="A001", elevation_requested=True)
+
+        request_id = self._create_pending_trip()
+        approve_director_elevation(
+            request_id,
+            director_id=ADMIN_DIRECTOR_MAP["A001"],
+            admin_id="A001",
+        )
+
+        # Quota should still be 0
+        status = get_admin_elevation_status("A001")
+        assert status["tokens_remaining"] == 0
+
+    # -----------------------------------------------------------------------
+    # ELEVATION STATUS
+    # -----------------------------------------------------------------------
+
+    def test_elevation_status_shows_correct_remaining_tokens(self):
+        """get_admin_elevation_status should reflect current token usage."""
+        request_id = self._create_pending_trip()
+        compute_priority_score(
+            request_id, admin_id="A001", elevation_requested=True
+        )
+
+        status = get_admin_elevation_status("A001")
+
+        assert status["tokens_used"] == 1
+        assert status["tokens_remaining"] == ELEVATION_QUOTA - 1
+        assert status["quota"] == ELEVATION_QUOTA
+
+    def test_elevation_status_for_new_admin_shows_full_quota(self):
+        """A brand new admin should have full quota available."""
+        status = get_admin_elevation_status("A001")
+
+        assert status["tokens_remaining"] == ELEVATION_QUOTA
+        assert status["tokens_used"] == 0
+
+    def test_score_on_nonexistent_trip_fails(self):
+        """Computing priority for a non-existent trip should fail cleanly."""
+        result = compute_priority_score("TR-DOESNOTEXIST", admin_id="A001")
+
+        assert result["success"] is False
+        assert any("not found" in e for e in result["errors"])

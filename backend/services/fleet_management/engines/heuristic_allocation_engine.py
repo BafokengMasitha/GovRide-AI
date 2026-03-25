@@ -31,12 +31,21 @@ from fleet_management.models import (
     User,
     UserRole,
     AdminApprovalIn,
+    VEHICLE_HINT_MAP,
 )
 from fleet_management.engines.trip_request_processor import (
     EMPLOYEES,
     get_trip,
 )
 from fleet_management.engines.token_generator_engine import issue_token
+from fleet_management.engines.standby_market_engine import escalate_to_standby
+from fleet_management.engines.allocation_utils import (
+    select_best_vehicle,
+    select_best_driver,
+    commit_allocation,
+    release_current_allocation,
+)
+from fleet_management.engines.priority_policy_engine import compute_priority_score
 
 
 # ===========================================================================
@@ -136,6 +145,13 @@ def process_admin_decision(request_id: str, admin_id: str, data: AdminApprovalIn
     trip.approved_by = admin_id
     trip.approved_at = datetime.now()
 
+    # Compute priority score immediately on approval.
+    # Design reference: "Priority & Policy Engine outputs a single numeric
+    # priority value P_i" — stored on TripRequest for the Optimization Engine.
+    # elevation_requested defaults to False here — admin can separately
+    # call compute_priority_score with elevation_requested=True if needed.
+    compute_priority_score(trip.request_id, admin_id=admin_id)
+
     # Immediately trigger autonomous allocation — no Fleet Manager needed
     # Design reference: "System is autonomous — allocation happens on approval"
     allocation_result = auto_allocate(trip)
@@ -228,23 +244,8 @@ DRIVER_POOL: list[Driver] = [
     ),
 ]
 
-# ---------------------------------------------------------------------------
-# Vehicle hint map — translates GIS terrain hint into acceptable vehicle types
-#
-# Design reference:
-#   "GIS returns vehicle_hint -> Allocation Engine uses it to filter vehicles"
-#
-#   sedan_ok           -> flat/urban terrain, any vehicle works
-#   suv_preferred      -> hilly terrain, light off-road capability needed
-#   4x4_required       -> serious terrain, only a 4x4 qualifies
-#   specialist_required -> no standard vehicle qualifies, escalate to standby
-# ---------------------------------------------------------------------------
-VEHICLE_HINT_MAP: dict[str, list[VehicleType]] = {
-    "sedan_ok":            [VehicleType.SEDAN, VehicleType.SUV, VehicleType.FOUR_BY_FOUR, VehicleType.MINIBUS],
-    "suv_preferred":       [VehicleType.SUV, VehicleType.FOUR_BY_FOUR],
-    "4x4_required":        [VehicleType.FOUR_BY_FOUR],
-    "specialist_required": [],
-}
+# VEHICLE_HINT_MAP imported from models.py
+# Moved there to avoid circular import with standby_market_engine
 
 
 # ===========================================================================
@@ -269,7 +270,7 @@ def _select_best_vehicle(trip: TripRequest) -> Optional[Vehicle]:
       been called yet (e.g. no terrain data), we fall back to sedan_ok.
     """
     hint = trip.vehicle_hint or "sedan_ok"
-    acceptable_types = VEHICLE_HINT_MAP.get(hint, list(VehicleType))
+    acceptable_types = VEHICLE_HINT_MAP.get(hint, [t.value for t in VehicleType])
 
     # specialist_required means no standard vehicle qualifies at all
     if not acceptable_types:
@@ -278,7 +279,7 @@ def _select_best_vehicle(trip: TripRequest) -> Optional[Vehicle]:
     candidates = [
         v for v in VEHICLE_POOL
         if v.current_status == VehicleStatus.AVAILABLE
-        and v.vehicle_type in acceptable_types
+        and v.vehicle_type.value in acceptable_types
         and v.capacity >= trip.passengers
     ]
 
@@ -356,17 +357,14 @@ def auto_allocate(trip: TripRequest) -> dict:
 
     if not vehicle:
         # Design decision: no standard vehicle available -> escalate to standby market
-        # standby_market_engine.py will handle this when we build it
-        # For now we flag it clearly so the API layer can handle it
+        # Design reference: "Integrates private vehicle providers if fleet insufficient"
+        # Use pickup location coordinates — defaulting to Maseru centre if not set
+        pickup_lat = trip.current_latitude or -29.3167
+        pickup_lon = trip.current_longitude or 27.4833
+        standby_result = escalate_to_standby(trip.request_id, pickup_lat, pickup_lon)
         return {
-            "success": False,
-            "trip_id": trip.request_id,
-            "status": trip.status,  # Stays APPROVED
-            "escalate_to_standby": True,
-            "errors": [
-                "No suitable government vehicle available. "
-                "Escalating to Standby Market Engine."
-            ],
+            **standby_result,
+            "escalate_to_standby": not standby_result["success"],
         }
 
     # --- DRIVER SELECTION ---

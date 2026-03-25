@@ -72,6 +72,29 @@ class TokenMode(str, Enum):
 
 
 # ===========================================================================
+# VEHICLE HINT MAP
+# Translates GIS terrain hint into acceptable vehicle types.
+# Lives here so both the allocation engine and standby market engine
+# can import it without circular dependency.
+#
+# Design reference:
+#   "GIS returns vehicle_hint -> Allocation Engine uses it to filter vehicles"
+#
+#   sedan_ok           -> flat/urban terrain, any vehicle works
+#   suv_preferred      -> hilly terrain, light off-road capability needed
+#   4x4_required       -> serious terrain, only a 4x4 qualifies
+#   specialist_required -> no standard vehicle qualifies, escalate to standby
+# ===========================================================================
+
+VEHICLE_HINT_MAP: dict[str, list[str]] = {
+    "sedan_ok":            ["sedan", "suv", "4x4", "minibus"],
+    "suv_preferred":       ["suv", "4x4"],
+    "4x4_required":        ["4x4"],
+    "specialist_required": [],
+}
+
+
+# ===========================================================================
 # DOMAIN MODELS
 # ===========================================================================
 
@@ -209,6 +232,10 @@ class TripRequest(BaseModel):
     allocated_by: Optional[str] = None     # Fleet manager user ID
     allocated_at: Optional[datetime] = None
     token_id: Optional[str] = None         # Links to TripToken
+
+    # Priority score (computed by Priority & Policy Engine)
+    # P_i = base_tier_score * ministry_multiplier [+ elevation_delta]
+    priority_score: Optional[float] = None
 
     # Terrain metadata (injected by GIS service)
     terrain_difficulty_score: Optional[float] = None
