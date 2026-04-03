@@ -5,3 +5,5 @@ uvicorn
 pydantic
 pytest
 qrcode[pil]
+pulp
+httpx

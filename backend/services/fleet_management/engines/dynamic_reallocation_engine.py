@@ -335,7 +335,11 @@ def _handle_vehicle_breakdown(trip_id: str) -> dict:
         trip.status = TripStatus.APPROVED  # Reset for standby escalation
         pickup_lat = trip.current_latitude or -29.3167
         pickup_lon = trip.current_longitude or 27.4833
-        return escalate_to_standby(trip_id, pickup_lat, pickup_lon)
+        standby_result = escalate_to_standby(trip_id, pickup_lat, pickup_lon)
+        return {
+            **standby_result,
+            "disruption": DisruptionType.VEHICLE_BREAKDOWN,
+        }
 
     replacement.current_status = VehicleStatus.ON_TRIP
     trip.assigned_vehicle_id = replacement.vehicle_id
@@ -520,12 +524,17 @@ def _handle_route_blocked(trip_id: str) -> dict:
     if not vehicle:
         pickup_lat = trip.current_latitude or -29.3167
         pickup_lon = trip.current_longitude or 27.4833
-        return escalate_to_standby(trip.request_id, pickup_lat, pickup_lon)
+        standby_result = escalate_to_standby(trip.request_id, pickup_lat, pickup_lon)
+        return {
+            **standby_result,
+            "disruption": DisruptionType.ROUTE_BLOCKED,
+        }
 
     if not driver:
         return {
             "success": False,
             "trip_id": trip_id,
+            "disruption": DisruptionType.ROUTE_BLOCKED,
             "errors": ["No available driver for reallocation after route blockage."]
         }
 
@@ -603,7 +612,11 @@ def _handle_vehicle_recalled(trip_id: str) -> dict:
         pickup_lat = trip.current_latitude or -29.3167
         pickup_lon = trip.current_longitude or 27.4833
         trip.status = TripStatus.APPROVED
-        return escalate_to_standby(trip_id, pickup_lat, pickup_lon)
+        standby_result = escalate_to_standby(trip_id, pickup_lat, pickup_lon)
+        return {
+            **standby_result,
+            "disruption": DisruptionType.VEHICLE_RECALLED,
+        }
 
     # Now safe to release the recalled vehicle
     if recalled_vehicle:

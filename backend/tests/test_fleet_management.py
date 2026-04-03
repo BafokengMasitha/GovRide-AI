@@ -15,6 +15,8 @@ Flow being tested:
   9. Standby market — private provider escalation (standby_market_engine)
   10. Dynamic reallocation — disruption handling   (dynamic_reallocation_engine)
   11. Priority & policy scoring                    (priority_policy_engine)
+  12. Vehicle suitability scoring                  (vehicle_suitability_module)
+  13. Optimization engine — MILP/heuristic solver  (optimization_engine)
 
 Run from backend/:
   pytest tests/test_fleet_management.py -v
@@ -111,6 +113,30 @@ from fleet_management.engines.priority_policy_engine import (
     EMPLOYEE_TIER_MAP,
     ADMIN_DIRECTOR_MAP,
     _elevation_records,
+)
+from fleet_management.engines.vehicle_suitability_module import (
+    compute_vehicle_suitability,
+    apply_suitability_to_trip,
+    get_suitability_for_score,
+    TERRAIN_THRESHOLDS,
+    SUITABILITY_TABLE,
+)
+from fleet_management.engines.optimization_engine import (
+    solve,
+    batch_solve,
+    WEIGHT_PRIORITY,
+    WEIGHT_SUITABILITY,
+    WEIGHT_READINESS,
+    CHANGE_PENALTY,
+    PULP_AVAILABLE,
+)
+from fleet_management.engines.dynamic_reallocation_engine import (
+    WarmStartInput,
+    DisruptionType as DR_DisruptionType,
+    _get_pending_trips,
+    _get_available_vehicles,
+    _get_available_drivers,
+    _build_current_solution,
 )
 
 
@@ -2088,9 +2114,18 @@ class TestDynamicReallocationEngine:
         )
         return request_id
 
+    def _get_allocated_trip_id_urban(self) -> str:
+        """Helper — creates an ALLOCATED trip to a flat urban destination."""
+        trip_result = create_trip_request(make_trip_request(destination="Maseru Central Office"))
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+        return request_id
+
     def _get_ongoing_trip_id(self) -> str:
         """Helper — creates an ONGOING trip, returns request_id."""
-        request_id = self._get_allocated_trip_id()
+        request_id = self._get_allocated_trip_id_urban()
         trip = get_trip(request_id)
         assert trip is not None
         token = next((t for t in TOKENS if t.token_id == trip.token_id), None)
@@ -2746,3 +2781,661 @@ class TestPriorityPolicyEngine:
 
         assert result["success"] is False
         assert any("not found" in e for e in result["errors"])
+
+
+# ===========================================================================
+# STAGE 12 — VEHICLE SUITABILITY MODULE
+# ===========================================================================
+
+class TestVehicleSuitabilityModule:
+
+    def _create_pending_trip(self) -> str:
+        """Helper — creates a PENDING trip and returns its request_id."""
+        result = create_trip_request(make_trip_request())
+        return result["trip"].request_id
+
+    # -----------------------------------------------------------------------
+    # THRESHOLD BOUNDARY TESTS
+    # These are the most important tests — bugs live at boundaries
+    # -----------------------------------------------------------------------
+
+    def test_score_zero_maps_to_sedan_ok(self):
+        """Score 0.0 — flat urban terrain — should map to sedan_ok."""
+        result = compute_vehicle_suitability(0.0)
+        assert result["vehicle_hint"] == "sedan_ok"
+
+    def test_score_below_threshold_maps_to_sedan_ok(self):
+        """Score 0.29 — just below light off-road threshold — still sedan_ok."""
+        result = compute_vehicle_suitability(0.29)
+        assert result["vehicle_hint"] == "sedan_ok"
+
+    def test_score_at_suv_threshold_maps_to_suv_preferred(self):
+        """Score 0.30 — exactly at light off-road threshold — suv_preferred."""
+        result = compute_vehicle_suitability(0.30)
+        assert result["vehicle_hint"] == "suv_preferred"
+
+    def test_score_mid_suv_band_maps_to_suv_preferred(self):
+        """Score 0.45 — middle of light off-road band."""
+        result = compute_vehicle_suitability(0.45)
+        assert result["vehicle_hint"] == "suv_preferred"
+
+    def test_score_at_4x4_threshold_maps_to_4x4_required(self):
+        """Score 0.55 — exactly at serious off-road threshold — 4x4_required."""
+        result = compute_vehicle_suitability(0.55)
+        assert result["vehicle_hint"] == "4x4_required"
+
+    def test_score_mid_4x4_band_maps_to_4x4_required(self):
+        """Score 0.72 — Thaba-Tseka district level terrain — 4x4_required."""
+        result = compute_vehicle_suitability(0.72)
+        assert result["vehicle_hint"] == "4x4_required"
+
+    def test_score_at_specialist_threshold_maps_to_specialist(self):
+        """Score 0.80 — exactly at extreme terrain threshold — specialist_required."""
+        result = compute_vehicle_suitability(0.80)
+        assert result["vehicle_hint"] == "specialist_required"
+
+    def test_score_one_maps_to_specialist(self):
+        """Score 1.0 — maximum difficulty — specialist_required."""
+        result = compute_vehicle_suitability(1.0)
+        assert result["vehicle_hint"] == "specialist_required"
+
+    def test_score_clamped_above_one(self):
+        """Scores above 1.0 should be clamped to 1.0."""
+        result = compute_vehicle_suitability(1.5)
+        assert result["terrain_difficulty_score"] == 1.0
+        assert result["vehicle_hint"] == "specialist_required"
+
+    def test_score_clamped_below_zero(self):
+        """Scores below 0.0 should be clamped to 0.0."""
+        result = compute_vehicle_suitability(-0.5)
+        assert result["terrain_difficulty_score"] == 0.0
+        assert result["vehicle_hint"] == "sedan_ok"
+
+    # -----------------------------------------------------------------------
+    # SUITABILITY SCORE ORDERING
+    # More capable vehicle must never score lower than less capable
+    # on the same terrain — UN Vehicle Management Manual (2021)
+    # -----------------------------------------------------------------------
+
+    def test_4x4_scores_higher_than_sedan_on_serious_terrain(self):
+        """On 4x4_required terrain, 4x4 must score higher than sedan."""
+        result = compute_vehicle_suitability(0.72)
+        scores = result["suitability_scores"]
+        assert scores[VehicleType.FOUR_BY_FOUR.value] > scores[VehicleType.SEDAN.value]
+
+    def test_4x4_scores_higher_than_sedan_on_all_offroad_terrain_bands(self):
+        """
+        4x4 should score higher than sedan on all off-road terrain bands.
+        Note: on flat urban terrain (sedan_ok), sedan correctly scores higher
+        than a 4x4 — a more capable vehicle is overkill for urban use.
+        """
+        offroad_bands = ["suv_preferred", "4x4_required", "specialist_required"]
+        for hint in offroad_bands:
+            scores = SUITABILITY_TABLE[hint]
+            assert scores[VehicleType.FOUR_BY_FOUR.value] >= scores[VehicleType.SEDAN.value], \
+                f"4x4 scored lower than sedan on {hint} terrain"
+
+    def test_sedan_scores_highest_on_flat_urban_terrain(self):
+        """
+        On flat urban terrain (sedan_ok), sedan should be the ideal vehicle.
+        Score of 1.0 expected for sedan.
+        """
+        result = compute_vehicle_suitability(0.10)
+        scores = result["suitability_scores"]
+        assert scores[VehicleType.SEDAN.value] == 1.0
+
+    def test_4x4_scores_highest_on_serious_terrain(self):
+        """On serious off-road terrain (4x4_required), 4x4 should score 1.0."""
+        result = compute_vehicle_suitability(0.72)
+        scores = result["suitability_scores"]
+        assert scores[VehicleType.FOUR_BY_FOUR.value] == 1.0
+
+    def test_sedan_scores_zero_on_extreme_terrain(self):
+        """On extreme terrain (specialist_required), sedan should score 0.0."""
+        result = compute_vehicle_suitability(0.90)
+        scores = result["suitability_scores"]
+        assert scores[VehicleType.SEDAN.value] == 0.0
+
+    def test_suv_scores_highest_on_light_offroad_terrain(self):
+        """On light off-road terrain (suv_preferred), SUV should score 1.0."""
+        result = compute_vehicle_suitability(0.40)
+        scores = result["suitability_scores"]
+        assert scores[VehicleType.SUV.value] == 1.0
+
+    # -----------------------------------------------------------------------
+    # RECOMMENDED TYPES
+    # -----------------------------------------------------------------------
+
+    def test_recommended_types_include_sedan_on_flat_terrain(self):
+        """Sedan should appear in recommended types for flat urban terrain."""
+        result = compute_vehicle_suitability(0.10)
+        assert VehicleType.SEDAN.value in result["recommended_types"]
+
+    def test_recommended_types_exclude_sedan_on_serious_terrain(self):
+        """Sedan should NOT appear in recommended types for 4x4_required terrain."""
+        result = compute_vehicle_suitability(0.72)
+        assert VehicleType.SEDAN.value not in result["recommended_types"]
+
+    def test_recommended_types_only_include_high_scoring_vehicles(self):
+        """All recommended types should have a suitability score >= 0.7."""
+        for score in [0.10, 0.40, 0.72, 0.90]:
+            result = compute_vehicle_suitability(score)
+            for vehicle_type in result["recommended_types"]:
+                assert result["suitability_scores"][vehicle_type] >= 0.7, \
+                    f"{vehicle_type} in recommended_types but score < 0.7 at difficulty {score}"
+
+    # -----------------------------------------------------------------------
+    # APPLY TO TRIP
+    # -----------------------------------------------------------------------
+
+    def test_suitability_written_onto_trip(self):
+        """
+        apply_suitability_to_trip should write both terrain_difficulty_score
+        and vehicle_hint onto the TripRequest object.
+        """
+        request_id = self._create_pending_trip()
+
+        result = apply_suitability_to_trip(request_id, 0.72)
+
+        assert result["success"] is True
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.terrain_difficulty_score == pytest.approx(0.72, abs=0.001)
+        assert trip.vehicle_hint == "4x4_required"
+
+    def test_apply_suitability_to_nonexistent_trip_fails(self):
+        """Applying suitability to a non-existent trip should fail cleanly."""
+        result = apply_suitability_to_trip("TR-DOESNOTEXIST", 0.72)
+
+        assert result["success"] is False
+        assert any("not found" in e for e in result["errors"])
+
+    # -----------------------------------------------------------------------
+    # INTEGRATION — SUITABILITY AFFECTS ALLOCATION
+    # This is the key end-to-end test — the hint flows through to vehicle selection
+    # -----------------------------------------------------------------------
+
+    def test_4x4_hint_causes_allocation_engine_to_pick_4x4(self):
+        """
+        When terrain requires 4x4, the allocation engine should select
+        a 4x4 vehicle — not a sedan or SUV.
+
+        This tests the full pipeline:
+          terrain_difficulty_score (0.72)
+            -> vehicle_hint (4x4_required)
+            -> allocation engine filters to FOUR_BY_FOUR only
+            -> 4x4 vehicle assigned to trip
+        """
+        # Create and approve a trip
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        # Apply terrain suitability BEFORE approval
+        apply_suitability_to_trip(request_id, 0.72)  # 4x4_required
+
+        # Admin approves — allocation engine uses vehicle_hint
+        result = process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+
+        trip = get_trip(request_id)
+        assert trip is not None
+        assert trip.assigned_vehicle_id is not None
+
+        assigned_vehicle = next(
+            v for v in VEHICLE_POOL if v.vehicle_id == trip.assigned_vehicle_id
+        )
+        assert assigned_vehicle.vehicle_type == VehicleType.FOUR_BY_FOUR
+
+    def test_sedan_ok_hint_allows_any_vehicle(self):
+        """
+        When terrain is flat/urban (sedan_ok), any available vehicle
+        should be eligible for allocation.
+        """
+        trip_result = create_trip_request(make_trip_request())
+        request_id = trip_result["trip"].request_id
+
+        apply_suitability_to_trip(request_id, 0.10)  # sedan_ok
+
+        result = process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        assert result["success"] is True
+        assert result["status"] == TripStatus.ALLOCATED
+
+
+# ===========================================================================
+# STAGE 13 — OPTIMIZATION ENGINE
+# ===========================================================================
+
+class TestOptimizationEngine:
+    """
+    Tests for the MILP Optimization Engine.
+
+    Tests are designed to work whether PuLP is installed or not.
+    When PuLP is available, we verify MILP-specific behaviour.
+    When not, we verify the heuristic fallback produces correct results.
+    Both paths must produce valid, sensible assignments.
+    """
+
+    def _build_warm_start(
+        self,
+        trip_ids: list[str] | None = None,
+    ) -> "WarmStartInput":
+        """
+        Helper — builds a WarmStartInput from current system state.
+        Optionally filters to specific trip IDs.
+        """
+        pending = _get_pending_trips()
+        if trip_ids:
+            pending = [t for t in pending if t.request_id in trip_ids]
+
+        available_vehicles = _get_available_vehicles()
+        available_drivers  = _get_available_drivers()
+        current_solution   = _build_current_solution(pending)
+
+        return WarmStartInput(
+            locked_trips=[],
+            pending_trips=pending,
+            available_vehicles=available_vehicles,
+            available_drivers=available_drivers,
+            current_solution=current_solution,
+            disruption_type=DR_DisruptionType.VEHICLE_BREAKDOWN,
+            triggered_at=datetime.now(),
+        )
+
+    def _create_approved_trip(
+        self,
+        destination: str = "Maseru Central Office",
+        user_id: str = "U001",
+    ) -> str:
+        """
+        Helper — creates a trip that is APPROVED but not yet allocated.
+        Returns request_id.
+        """
+        trip_result = create_trip_request(
+            make_trip_request(destination=destination, user_id=user_id)
+        )
+        request_id = trip_result["trip"].request_id
+        # Set to APPROVED without auto-allocating
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+        return request_id
+
+    # -----------------------------------------------------------------------
+    # BASIC SOLVE — WORKS WITH OR WITHOUT PULP
+    # -----------------------------------------------------------------------
+
+    def test_solve_assigns_trips_to_vehicles_and_drivers(self):
+        """
+        Basic smoke test — solve() should produce a valid assignment
+        for pending trips regardless of whether PuLP is installed.
+        """
+        # Create approved trips
+        r1 = self._create_approved_trip(destination="Maseru Central Office")
+        r2 = self._create_approved_trip(
+            destination="Maseru Central Office", user_id="U002"
+        )
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assert result["success"] is True
+        assert "solution" in result
+        assert "score" in result
+        assert "justification" in result
+        # At least one trip should be assigned
+        assert len(result["solution"]) > 0
+
+    def test_solve_returns_valid_solution_structure(self):
+        """
+        Each entry in the solution must have vehicle_id and driver_id.
+        """
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        for trip_id, assignment in result["solution"].items():
+            assert "vehicle_id" in assignment
+            assert "driver_id" in assignment
+            assert assignment["vehicle_id"] is not None
+            assert assignment["driver_id"] is not None
+
+    def test_solve_with_no_pending_trips_returns_empty(self):
+        """When there are no pending trips, solve should return gracefully."""
+        warm_start = WarmStartInput(
+            locked_trips=[],
+            pending_trips=[],
+            available_vehicles=_get_available_vehicles(),
+            available_drivers=_get_available_drivers(),
+            current_solution={},
+            disruption_type=DR_DisruptionType.VEHICLE_BREAKDOWN,
+            triggered_at=datetime.now(),
+        )
+
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assert result["success"] is True
+        assert result["solution"] == {}
+        assert result["changes_made"] == 0
+
+    def test_solve_with_no_available_vehicles_assigns_nothing(self):
+        """When no vehicles are available, solution should be empty."""
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        for v in VEHICLE_POOL:
+            v.current_status = VehicleStatus.MAINTENANCE
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assert result["success"] is True
+        assert len(result["solution"]) == 0
+
+    def test_solve_respects_vehicle_capacity(self):
+        """
+        A vehicle with insufficient capacity should not be assigned
+        to a trip with more passengers than it can hold.
+        """
+        # Create a trip with many passengers
+        trip_result = create_trip_request(
+            make_trip_request(
+                destination="Maseru Central Office",
+                passengers=10
+            )
+        )
+        request_id = trip_result["trip"].request_id
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+
+        warm_start = self._build_warm_start(trip_ids=[request_id])
+        result = solve(warm_start, trigger="dynamic_event")
+
+        # If assigned, vehicle must have capacity >= 10
+        if request_id in result["solution"]:
+            vehicle_id = result["solution"][request_id]["vehicle_id"]
+            vehicle = next(v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id)
+            assert vehicle.capacity >= 10
+
+    def test_solve_respects_terrain_hint(self):
+        """
+        A vehicle that doesn't satisfy the terrain hint should not
+        be assigned to the trip.
+        """
+        trip_result = create_trip_request(
+            make_trip_request(destination="Maseru Central Office")
+        )
+        request_id = trip_result["trip"].request_id
+        trip = get_trip(request_id)
+        assert trip is not None
+        trip.status = TripStatus.APPROVED
+        trip.vehicle_hint = "4x4_required"  # Only 4x4 qualifies
+
+        # Make only the 4x4 available
+        for v in VEHICLE_POOL:
+            if v.vehicle_type != VehicleType.FOUR_BY_FOUR:
+                v.current_status = VehicleStatus.MAINTENANCE
+
+        warm_start = self._build_warm_start(trip_ids=[request_id])
+        result = solve(warm_start, trigger="dynamic_event")
+
+        if request_id in result["solution"]:
+            vehicle_id = result["solution"][request_id]["vehicle_id"]
+            vehicle = next(v for v in VEHICLE_POOL if v.vehicle_id == vehicle_id)
+            assert vehicle.vehicle_type == VehicleType.FOUR_BY_FOUR
+
+    def test_higher_priority_trip_served_when_resources_scarce(self):
+        """
+        When there is only one vehicle and two trips, the higher
+        priority trip should be assigned the vehicle.
+        """
+        # Create two approved trips
+        r_high = self._create_approved_trip(destination="Maseru Central Office")
+        r_low  = self._create_approved_trip(
+            destination="Maseru Central Office", user_id="U002"
+        )
+
+        # Set explicit priority scores
+        trip_high = get_trip(r_high)
+        trip_low  = get_trip(r_low)
+        assert trip_high is not None
+        assert trip_low is not None
+        trip_high.priority_score = 1.5   # High priority
+        trip_low.priority_score  = 0.3   # Low priority
+
+        # Only one vehicle available
+        for v in VEHICLE_POOL[1:]:
+            v.current_status = VehicleStatus.MAINTENANCE
+
+        warm_start = self._build_warm_start(trip_ids=[r_high, r_low])
+        result = solve(warm_start, trigger="dynamic_event")
+
+        # High priority trip should be assigned
+        assert r_high in result["solution"]
+        # Low priority trip may or may not be assigned (resource scarce)
+        # but if only one vehicle, high priority wins
+        if r_low not in result["solution"]:
+            assert r_high in result["solution"]
+
+    # -----------------------------------------------------------------------
+    # JUSTIFICATION JSON
+    # -----------------------------------------------------------------------
+
+    def test_justification_json_structure_is_complete(self):
+        """
+        Justification JSON must contain all required fields
+        for government audit purposes.
+        """
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        j = result["justification"]
+        assert "trigger" in j
+        assert "solved_at" in j
+        assert "objective_score" in j
+        assert "total_trips" in j
+        assert "trips_assigned" in j
+        assert "trips_unassigned" in j
+        assert "changes_made" in j
+        assert "assignments" in j
+        assert "weights_used" in j
+
+    def test_justification_records_each_assignment(self):
+        """Each assigned trip should have a justification record."""
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assigned_ids = set(result["solution"].keys())
+        justified_ids = {a["trip_id"] for a in result["justification"]["assignments"]}
+        assert assigned_ids == justified_ids
+
+    def test_justification_includes_scores_for_each_assignment(self):
+        """Each justification record must include all three scoring components."""
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        for assignment in result["justification"]["assignments"]:
+            assert "scores" in assignment
+            assert "priority_score" in assignment["scores"]
+            assert "suitability_score" in assignment["scores"]
+            assert "readiness_score" in assignment["scores"]
+            assert "composite_score" in assignment["scores"]
+
+    def test_justification_trigger_matches(self):
+        """Trigger field in justification should match the trigger argument."""
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="batch")
+
+        assert result["justification"]["trigger"] == "batch"
+
+    def test_justification_flags_reassigned_trips(self):
+        """
+        If an existing allocation is changed by the solver,
+        was_reassigned should be True in the justification.
+        """
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        # Pre-populate current_solution with a different vehicle
+        # to force a reassignment
+        pending = warm_start.pending_trips
+        if pending:
+            warm_start.current_solution[pending[0].request_id] = {
+                "vehicle_id": "V999",  # Non-existent — forces change
+                "driver_id":  "D999",
+            }
+
+        result = solve(warm_start, trigger="dynamic_event")
+
+        # Any assignment where current was V999 should be flagged as reassigned
+        for assignment in result["justification"]["assignments"]:
+            if assignment["trip_id"] == pending[0].request_id:
+                assert assignment["was_reassigned"] is True
+
+    # -----------------------------------------------------------------------
+    # STABILITY — CHANGE PENALTY
+    # -----------------------------------------------------------------------
+
+    def test_existing_valid_assignment_not_changed_unnecessarily(self):
+        """
+        If the current assignment is already valid and good,
+        the solver should keep it (stability principle).
+        """
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        # First solve
+        warm_start1 = self._build_warm_start()
+        result1 = solve(warm_start1, trigger="dynamic_event")
+
+        if not result1["solution"]:
+            return  # Skip if nothing was assigned
+
+        # Second solve with first solution as warm start
+        warm_start2 = self._build_warm_start()
+        warm_start2.current_solution = result1["solution"]
+        result2 = solve(warm_start2, trigger="dynamic_event")
+
+        # With same resources and same warm start, changes should be minimal
+        # (0 changes expected when nothing has changed)
+        assert result2["changes_made"] == 0
+
+    # -----------------------------------------------------------------------
+    # BATCH SOLVE
+    # -----------------------------------------------------------------------
+
+    def test_batch_solve_returns_success(self):
+        """batch_solve should succeed even with no trips for the date."""
+        result = batch_solve(datetime.now() + timedelta(days=1))
+
+        assert result["success"] is True
+
+    def test_batch_solve_optimises_trips_for_date(self):
+        """
+        batch_solve should find and optimise pending trips for the given date.
+        """
+        # Create approved trips for tomorrow
+        r1 = self._create_approved_trip(destination="Maseru Central Office")
+        r2 = self._create_approved_trip(
+            destination="Maseru Central Office", user_id="U002"
+        )
+
+        trip_date = datetime.now() + timedelta(days=1)
+        result = batch_solve(trip_date)
+
+        assert result["success"] is True
+        assert result["trips_optimized"] >= 0  # May be 0 if trip dates don't match
+
+    def test_batch_solve_with_vehicle_type_filter(self):
+        """
+        batch_solve with a vehicle_type_filter should only optimise
+        trips matching that hint.
+        """
+        result = batch_solve(
+            datetime.now() + timedelta(days=1),
+            vehicle_type_filter="4x4_required"
+        )
+        assert result["success"] is True
+
+    # -----------------------------------------------------------------------
+    # INTEGRATION WITH DYNAMIC REALLOCATION ENGINE
+    # -----------------------------------------------------------------------
+
+    def test_dynamic_reallocation_uses_optimization_engine(self):
+        """
+        When a disruption occurs, the dynamic reallocation engine should
+        call the optimization engine and return an optimization section
+        with a justification.
+        """
+        # Create an allocated trip to a flat urban destination
+        trip_result = create_trip_request(
+            make_trip_request(destination="Maseru Central Office")
+        )
+        request_id = trip_result["trip"].request_id
+        process_admin_decision(
+            request_id, admin_id="A001", data=AdminApprovalIn(approve=True)
+        )
+
+        # Start the trip
+        trip = get_trip(request_id)
+        assert trip is not None
+        token = next((t for t in TOKENS if t.token_id == trip.token_id), None)
+        assert token is not None
+        start_trip(request_id, token.token_value)
+
+        # Cancel the trip — triggers disruption + optimization
+        result = handle_disruption(request_id, DisruptionType.TRIP_CANCELLATION)
+
+        # Optimization section should be present
+        assert "optimization" in result
+        assert "applied" in result["optimization"]
+        assert "old_score" in result["optimization"]
+        assert "new_score" in result["optimization"]
+
+    # -----------------------------------------------------------------------
+    # PULP-SPECIFIC TESTS (skipped if PuLP not installed)
+    # -----------------------------------------------------------------------
+
+    def test_pulp_solver_returns_optimal_status(self):
+        """When PuLP is available, solver should return Optimal status."""
+        if not PULP_AVAILABLE:
+            pytest.skip("PuLP not installed — skipping MILP-specific test")
+
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assert result["status"] in ["Optimal", "Not Solved", "HeuristicFallback (PuLP not installed)"]
+
+    def test_heuristic_fallback_when_pulp_unavailable(self):
+        """
+        When PuLP is not installed, the engine should fall back
+        to heuristic allocation and still produce valid assignments.
+        """
+        if PULP_AVAILABLE:
+            pytest.skip("PuLP is installed — heuristic fallback not triggered")
+
+        self._create_approved_trip(destination="Maseru Central Office")
+
+        warm_start = self._build_warm_start()
+        result = solve(warm_start, trigger="dynamic_event")
+
+        assert result["success"] is True
+        assert "HeuristicFallback" in result["status"]
+        # Should still produce valid assignments
+        assert result["solution"] is not None

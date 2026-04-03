@@ -78,6 +78,11 @@ from fleet_management.engines.priority_policy_engine import (
 from fleet_management.engines.standby_market_engine import (
     get_provider_rankings,
 )
+from fleet_management.engines.vehicle_suitability_module import (
+    apply_suitability_to_trip,
+    get_suitability_for_score,
+)
+from fleet_management.engines.optimization_engine import batch_solve
 
 
 router = APIRouter(prefix="/fleet", tags=["Fleet Management"])
@@ -507,6 +512,66 @@ def reset_hours(data: DriverHoursResetIn):
     result = reset_driver_hours_manually(data.driver_id)
     if not result["success"]:
         _raise(result)
+    return result
+
+
+# ===========================================================================
+# VEHICLE SUITABILITY ENDPOINTS
+# ===========================================================================
+
+class SuitabilityApplyIn(BaseModel):
+    terrain_difficulty_score: float
+
+
+@router.post(
+    "/trips/{trip_id}/suitability",
+    summary="Apply terrain suitability to a trip",
+    description=(
+        "Called by the GIS service after computing the Terrain Difficulty Score. "
+        "Converts the score into a vehicle hint and suitability scores, "
+        "then writes them onto the trip for use by the Allocation Engine."
+    ),
+)
+def apply_terrain_suitability(trip_id: str, data: SuitabilityApplyIn):
+    result = apply_suitability_to_trip(trip_id, data.terrain_difficulty_score)
+    if not result["success"]:
+        _raise(result)
+    return result
+
+
+@router.get(
+    "/suitability/{score}",
+    summary="Get vehicle suitability for a terrain score",
+    description=(
+        "Returns the vehicle hint and per-vehicle suitability scores "
+        "for a given terrain difficulty score (0.0-1.0). "
+        "Used by Fleet Manager dashboard for inspection."
+    ),
+)
+def get_terrain_suitability(score: float):
+    return get_suitability_for_score(score)
+
+
+# ===========================================================================
+# OPTIMIZATION ENDPOINTS
+# ===========================================================================
+
+class BatchSolveIn(BaseModel):
+    trip_date: datetime
+    vehicle_type_filter: Optional[str] = None
+
+
+@router.post(
+    "/optimize/batch",
+    summary="Run batch optimization for a specific date",
+    description=(
+        "Triggered when many trips for the same day need optimisation. "
+        "Runs the MILP solver (or heuristic fallback) across all pending trips "
+        "for the given date. Returns updated assignments and auditable justification JSON."
+    ),
+)
+def run_batch_optimization(data: BatchSolveIn):
+    result = batch_solve(data.trip_date, data.vehicle_type_filter)
     return result
 
 
