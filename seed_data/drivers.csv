@@ -1,0 +1,161 @@
+driver_id,name,license_number,status,hours_driven_this_period,hours_period_start,current_vehicle_id,location,district,parking_lot_id,employment_type
+DRV-001,Pule Makhabane,LS-202000,available,26.5,2026-04-13T08:00:00,VH-001,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-002,Lerato Tšepiso,LS-202001,available,18.7,2026-04-13T08:00:00,VH-002,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-003,Sello Mohapi,LS-202002,available,30.3,2026-04-13T08:00:00,VH-003,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-004,Motsamai Tsoaeli,LS-202003,available,15.5,2026-04-13T08:00:00,VH-004,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-005,Tshepo Phomolo,LS-202004,available,1.9,2026-04-13T08:00:00,VH-005,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-006,Motsamai Letsie,LS-202005,available,38.3,2026-04-13T08:00:00,VH-006,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-007,Thuso Mokone,LS-202006,available,15.5,2026-04-13T08:00:00,VH-007,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-008,Khanya Thabana,LS-202007,available,43.9,2026-04-13T08:00:00,VH-008,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-009,Refiloe Tsolo,LS-202008,available,12.1,2026-04-13T08:00:00,VH-009,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-010,Mothusi Maseribane,LS-202009,available,43.1,2026-04-13T08:00:00,VH-010,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-011,Palesa Tšepiso,LS-202010,available,41.7,2026-04-13T08:00:00,VH-011,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-012,Kamohelo Rantšo,LS-202011,available,3.3,2026-04-13T08:00:00,VH-012,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-013,Mabatho Motsamai,LS-202012,available,28.1,2026-04-13T08:00:00,VH-013,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-014,Boipelo Phomolo,LS-202013,available,16.0,2026-04-13T08:00:00,VH-014,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-015,Lerato Ramoletsane,LS-202014,available,35.2,2026-04-13T08:00:00,VH-015,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-016,Tumelo Khoali,LS-202015,available,29.9,2026-04-13T08:00:00,VH-016,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-017,Teboho Ntlhoki,LS-202016,available,41.9,2026-04-13T08:00:00,VH-017,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-018,Masechaba Mokhema,LS-202017,available,6.3,2026-04-13T08:00:00,VH-018,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-019,Thuso Tsoaeli,LS-202018,available,26.7,2026-04-13T08:00:00,VH-019,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-020,Rorisang Molapo,LS-202019,available,34.4,2026-04-13T08:00:00,VH-020,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-021,Mphoentle Khoali,LS-202020,available,1.5,2026-04-13T08:00:00,VH-021,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-022,Pule Mohlala,LS-202021,available,3.0,2026-04-13T08:00:00,VH-022,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-023,Rethabile Maseru,LS-202022,available,34.3,2026-04-13T08:00:00,VH-023,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-024,Lineo Rantšo,LS-202023,available,16.1,2026-04-13T08:00:00,VH-024,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-025,Tshepo Makhabane,LS-202024,available,16.8,2026-04-13T08:00:00,VH-025,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-026,Mothusi Ralejoe,LS-202025,available,25.0,2026-04-13T08:00:00,VH-026,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-027,Motlatsi Rantšo,LS-202026,available,26.6,2026-04-13T08:00:00,VH-027,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-028,Sello Letsie,LS-202027,available,29.9,2026-04-13T08:00:00,VH-028,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-029,Tsotello Mthembu,LS-202028,available,41.7,2026-04-13T08:00:00,VH-029,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-030,Rethabile Notsi,LS-202029,available,16.4,2026-04-13T08:00:00,VH-030,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-031,Tsotello Motsamai,LS-202030,available,33.6,2026-04-13T08:00:00,VH-031,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-032,Tumelo Rantšo,LS-202031,available,25.3,2026-04-13T08:00:00,VH-032,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-033,Tumelo Monyane,LS-202032,available,23.3,2026-04-13T08:00:00,VH-033,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-034,Mokhethi Khiba,LS-202033,available,17.5,2026-04-13T08:00:00,VH-034,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-035,Mabatho Tšepiso,LS-202034,available,28.6,2026-04-13T08:00:00,VH-035,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-036,Khotso Ramoletsane,LS-202035,available,11.0,2026-04-13T08:00:00,VH-036,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-037,Mmathato Motsamai,LS-202036,available,5.0,2026-04-13T08:00:00,VH-037,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-038,Mokhethi Mafela,LS-202037,available,32.4,2026-04-13T08:00:00,VH-038,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-039,Rorisang Mohlomi,LS-202038,available,22.0,2026-04-13T08:00:00,VH-039,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-040,Maseru Ralejoe,LS-202039,available,17.0,2026-04-13T08:00:00,VH-040,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-041,Rorisang Mthembu,LS-202040,available,24.7,2026-04-13T08:00:00,VH-041,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-042,Khanya Makhabane,LS-202041,available,11.5,2026-04-13T08:00:00,VH-042,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-043,Tsotello Matsoso,LS-202042,available,11.5,2026-04-13T08:00:00,VH-043,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-044,Khanya Rantšo,LS-202043,available,19.6,2026-04-13T08:00:00,VH-044,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-045,Palesa Mohlala,LS-202044,available,43.8,2026-04-13T08:00:00,VH-045,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-046,Lineo Sejake,LS-202045,available,12.6,2026-04-13T08:00:00,VH-046,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-047,Mahlomola Motsamai,LS-202046,available,40.3,2026-04-13T08:00:00,VH-047,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-048,Tšepo Maseru,LS-202047,available,21.6,2026-04-13T08:00:00,VH-048,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-049,Motlatsi Khiba,LS-202048,available,5.4,2026-04-13T08:00:00,VH-049,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-050,Khanya Tšepiso,LS-202049,available,37.5,2026-04-13T08:00:00,VH-050,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-051,Relebohile Motsamai,LS-202050,available,19.9,2026-04-13T08:00:00,VH-051,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-052,Mahlomola Ralejoe,LS-202051,available,39.5,2026-04-13T08:00:00,VH-052,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-053,Mokhethi Makhabane,LS-202052,available,19.6,2026-04-13T08:00:00,VH-053,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-054,Keneuoe Moleko,LS-202053,available,3.9,2026-04-13T08:00:00,VH-054,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-055,Relebohile Rantšo,LS-202054,available,30.0,2026-04-13T08:00:00,VH-055,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-056,Rorisang Ralejoe,LS-202055,available,37.2,2026-04-13T08:00:00,VH-056,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-057,Neo Khoali,LS-202056,available,14.1,2026-04-13T08:00:00,VH-057,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-058,Khanya Mokhema,LS-202057,available,15.3,2026-04-13T08:00:00,VH-058,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-059,Neo Mokoena,LS-202058,available,2.9,2026-04-13T08:00:00,VH-059,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-060,Keneuoe Sejake,LS-202059,available,23.9,2026-04-13T08:00:00,VH-060,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-061,Maseko Matsoso,LS-202060,available,39.2,2026-04-13T08:00:00,VH-061,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-062,Mpho Mokoena,LS-202061,available,37.5,2026-04-13T08:00:00,VH-062,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-063,Teboho Moleko,LS-202062,available,31.3,2026-04-13T08:00:00,VH-063,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-064,Khanya Notsi,LS-202063,available,40.8,2026-04-13T08:00:00,VH-064,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-065,Lerato Khiba,LS-202064,available,28.1,2026-04-13T08:00:00,VH-065,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-066,Bohlokoa Maseribane,LS-202065,available,34.9,2026-04-13T08:00:00,VH-066,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-067,Khotso Thabana,LS-202066,available,22.4,2026-04-13T08:00:00,VH-067,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-068,Motlatsi Molefe,LS-202067,available,5.3,2026-04-13T08:00:00,VH-068,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-069,Tsotello Tsolo,LS-202068,available,8.8,2026-04-13T08:00:00,VH-069,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-070,Maseko Motloheloa,LS-202069,available,6.1,2026-04-13T08:00:00,VH-070,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-071,Mokhethi Sejake,LS-202070,available,34.8,2026-04-13T08:00:00,VH-071,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-072,Tumelo Moleko,LS-202071,available,1.2,2026-04-13T08:00:00,VH-072,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-073,Lineo Ramoletsane,LS-202072,available,24.4,2026-04-13T08:00:00,VH-073,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-074,Palesa Khiba,LS-202073,available,16.2,2026-04-13T08:00:00,VH-074,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-075,Nthabiseng Mohlomi,LS-202074,available,35.4,2026-04-13T08:00:00,VH-075,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-076,Mabatho Ramoletsane,LS-202075,available,24.3,2026-04-13T08:00:00,VH-076,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-077,Keneuoe Phomolo,LS-202076,available,26.9,2026-04-13T08:00:00,VH-077,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-078,Boipelo Khoali,LS-202077,available,3.8,2026-04-13T08:00:00,VH-078,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-079,Sello Makhanya,LS-202078,available,13.6,2026-04-13T08:00:00,VH-079,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-080,Keneuoe Sello,LS-202079,available,44.0,2026-04-13T08:00:00,VH-080,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-081,Motsamai Makhabane,LS-202080,available,31.6,2026-04-13T08:00:00,VH-081,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-082,Mahlomola Rantšo,LS-202081,available,23.1,2026-04-13T08:00:00,VH-082,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-083,Puleng Mohlala,LS-202082,available,33.8,2026-04-13T08:00:00,VH-083,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-084,Mabatho Tsoaeli,LS-202083,available,36.2,2026-04-13T08:00:00,VH-084,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-085,Boipelo Thabana,LS-202084,available,3.2,2026-04-13T08:00:00,VH-085,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-086,Khanya Sejake,LS-202085,available,42.8,2026-04-13T08:00:00,VH-086,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-087,Thabo Letsie,LS-202086,available,28.3,2026-04-13T08:00:00,VH-087,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-088,Kamohelo Khoali,LS-202087,available,19.8,2026-04-13T08:00:00,VH-088,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-089,Palesa Mokhothu,LS-202088,available,29.9,2026-04-13T08:00:00,VH-089,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-090,Motlatsi Sejake,LS-202089,available,15.2,2026-04-13T08:00:00,VH-090,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+DRV-091,Motlatsi Mafela,LS-202090,available,38.6,2026-04-13T08:00:00,VH-091,Maseru District Government Fleet Park,Maseru,PL-01,active
+DRV-092,Lebohang Mohlala,LS-202091,available,34.3,2026-04-13T08:00:00,VH-092,Berea District Government Fleet Park,Berea,PL-02,active
+DRV-093,Tumelo Makhabane,LS-202092,available,28.2,2026-04-13T08:00:00,VH-093,Leribe District Government Fleet Park,Leribe,PL-03,active
+DRV-094,Mpho Ramaema,LS-202093,available,8.0,2026-04-13T08:00:00,VH-094,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,active
+DRV-095,Mmathato Mokoena,LS-202094,available,42.5,2026-04-13T08:00:00,VH-095,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,active
+DRV-096,Masechaba Molefe,LS-202095,available,19.0,2026-04-13T08:00:00,VH-096,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,active
+DRV-097,Nts'eliseng Letsie,LS-202096,available,40.1,2026-04-13T08:00:00,VH-097,Mafeteng District Government Fleet Park,Mafeteng,PL-07,active
+DRV-098,Motsamai Ralejoe,LS-202097,available,2.4,2026-04-13T08:00:00,VH-098,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,active
+DRV-099,Khanya Matsoso,LS-202098,available,5.5,2026-04-13T08:00:00,VH-099,Quthing District Government Fleet Park,Quthing,PL-09,active
+DRV-100,Lerato Notsi,LS-202099,available,6.7,2026-04-13T08:00:00,VH-100,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,active
+SDR-001,Thabo Rantšo,LS-S202000,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-002,Neo Tsolo,LS-S202001,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-003,Lerato Molapo,LS-S202002,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-004,Tšepo Rantšo,LS-S202003,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-005,Tšepo Notsi,LS-S202004,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-006,Bohlokoa Makhanya,LS-S202005,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-007,Ts'epang Makhabane,LS-S202006,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-008,Kamohelo Maseribane,LS-S202007,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-009,Tumelo Motloheloa,LS-S202008,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-010,Thuso Tsolo,LS-S202009,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby
+SDR-011,Mats'epang Mohapi,LS-S202010,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-012,Khotso Rantšo,LS-S202011,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-013,Tshepo Majara,LS-S202012,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-014,Mmathato Tsoaeli,LS-S202013,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-015,Kamohelo Thabana,LS-S202014,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-016,Khotso Notsi,LS-S202015,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-017,Refiloe Mthembu,LS-S202016,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-018,Relebohile Mthembu,LS-S202017,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-019,Nthabiseng Ntlhoki,LS-S202018,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-020,Pule Maseru,LS-S202019,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby
+SDR-021,Molefi Matsoso,LS-S202020,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-022,Mahlomola Khiba,LS-S202021,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-023,Matšoara Motsamai,LS-S202022,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-024,Teboho Monyane,LS-S202023,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-025,Molefi Mokoena,LS-S202024,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-026,Lineo Khiba,LS-S202025,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-027,Mothusi Ntlhoki,LS-S202026,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-028,Boitumelo Ramaema,LS-S202027,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-029,Rethabile Moleko,LS-S202028,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-030,Maseru Phomolo,LS-S202029,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby
+SDR-031,Mabatho Moleko,LS-S202030,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-032,Mothusi Molapo,LS-S202031,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-033,Bohlokoa Molapo,LS-S202032,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-034,Teboho Phomolo,LS-S202033,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-035,Sello Sejake,LS-S202034,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-036,Keneuoe Tsoaeli,LS-S202035,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-037,Palesa Matsoso,LS-S202036,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-038,Motsamai Ntlhoki,LS-S202037,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-039,Sello Mokone,LS-S202038,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-040,Palesa Mohapi,LS-S202039,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby
+SDR-041,Ts'epang Ntlhoki,LS-S202040,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-042,Mothusi Ramoletsane,LS-S202041,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-043,Thuso Khoali,LS-S202042,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-044,Motsamai Molefe,LS-S202043,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-045,Rethabile Tsoaeli,LS-S202044,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-046,Rorisang Mokone,LS-S202045,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-047,Sello Moleko,LS-S202046,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-048,Mothusi Lebese,LS-S202047,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-049,Mabel Maseru,LS-S202048,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-050,Teboho Mohlomi,LS-S202049,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby
+SDR-051,Sello Motsamai,LS-S202050,off_duty,0.0,2026-04-13T08:00:00,,Maseru District Government Fleet Park,Maseru,PL-01,standby
+SDR-052,Maseko Ramoletsane,LS-S202051,off_duty,0.0,2026-04-13T08:00:00,,Berea District Government Fleet Park,Berea,PL-02,standby
+SDR-053,Motsamai Mokoena,LS-S202052,off_duty,0.0,2026-04-13T08:00:00,,Leribe District Government Fleet Park,Leribe,PL-03,standby
+SDR-054,Thabo Majara,LS-S202053,off_duty,0.0,2026-04-13T08:00:00,,Butha-Buthe District Government Fleet Park,Butha-Buthe,PL-04,standby
+SDR-055,Sello Phomolo,LS-S202054,off_duty,0.0,2026-04-13T08:00:00,,Mokhotlong District Government Fleet Park,Mokhotlong,PL-05,standby
+SDR-056,Pule Thabana,LS-S202055,off_duty,0.0,2026-04-13T08:00:00,,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,PL-06,standby
+SDR-057,Thuso Motloheloa,LS-S202056,off_duty,0.0,2026-04-13T08:00:00,,Mafeteng District Government Fleet Park,Mafeteng,PL-07,standby
+SDR-058,Mokhethi Mohapi,LS-S202057,off_duty,0.0,2026-04-13T08:00:00,,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,PL-08,standby
+SDR-059,Ts'epang Molefe,LS-S202058,off_duty,0.0,2026-04-13T08:00:00,,Quthing District Government Fleet Park,Quthing,PL-09,standby
+SDR-060,Mabatho Khoali,LS-S202059,off_duty,0.0,2026-04-13T08:00:00,,Qacha's Nek District Government Fleet Park,Qacha's Nek,PL-10,standby

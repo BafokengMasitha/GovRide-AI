@@ -1,0 +1,37 @@
+{
+  "model_version": "v20260430_0515",
+  "trained_at": "2026-04-30T05:15:24.095129",
+  "training_rows": 2,
+  "cv_mae": 0.0,
+  "cv_mape": 0.0,
+  "residual_std": 1.0,
+  "k_confidence": 1.96,
+  "ministry_id": null,
+  "top_features": {
+    "day_of_week": 0.0,
+    "month": 0.0,
+    "day": 0.0,
+    "week_of_year": 0.0,
+    "is_weekend": 0.0
+  },
+  "feature_columns": [
+    "day_of_week",
+    "month",
+    "day",
+    "week_of_year",
+    "is_weekend",
+    "is_holiday",
+    "is_month_end",
+    "is_quarter_end",
+    "dow_sin",
+    "dow_cos",
+    "month_sin",
+    "month_cos",
+    "vehicles_on_maintenance",
+    "lag_1",
+    "lag_7",
+    "lag_14",
+    "rolling_7d_mean",
+    "rolling_14d_mean"
+  ]
+}

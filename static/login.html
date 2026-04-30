@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GovRide — Kingdom of Lesotho Fleet Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A1628;
+  --navy2:#0D1F3C;
+  --blue:#1A4FA0;
+  --blue2:#2563EB;
+  --gold:#C9A84C;
+  --gold2:#E8C97A;
+  --green:#2D7A3A;
+  --green2:#3A9649;
+  --white:#FFFFFF;
+  --off-white:#F4F1E8;
+  --steel:#8B9CB6;
+  --err:#DC2626;
+  --ok:#16A34A;
+  --border:rgba(201,168,76,0.25);
+  --border2:rgba(255,255,255,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  min-height:100%;
+  font-family:'Inter',sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── BACKGROUND ─────────────────────────────── */
+.page{
+  min-height:100vh;
+  display:flex;
+  align-items:stretch;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Left panel — flag colors stripe */
+.left-panel{
+  width:380px;
+  min-width:280px;
+  flex-shrink:0;
+  background:linear-gradient(180deg,#1A3C8F 0%,#1A3C8F 33.33%,#FFFFFF 33.33%,#FFFFFF 66.66%,#009A44 66.66%,#009A44 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:40px 30px;
+  position:relative;
+  overflow:hidden;
+}
+.left-panel::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(10,22,40,0.65);
+}
+.left-panel-inner{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+  text-align:center;
+}
+.coa-wrap{
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.1);
+  border:2px solid rgba(201,168,76,0.5);
+  display:grid;
+  place-items:center;
+  padding:16px;
+  box-shadow:0 0 40px rgba(201,168,76,0.2),0 8px 32px rgba(0,0,0,0.4);
+}
+.coa-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+}
+.kingdom-name{
+  font-family:'Crimson Pro',serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--gold2);
+  letter-spacing:0.5px;
+  line-height:1.3;
+}
+.kingdom-sub{
+  font-size:10.5px;
+  font-weight:500;
+  color:rgba(255,255,255,0.6);
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin-top:-6px;
+}
+.divider-gold{
+  width:60px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  border-radius:2px;
+}
+.system-title{
+  font-family:'Crimson Pro',serif;
+  font-size:16px;
+  font-weight:600;
+  color:rgba(255,255,255,0.85);
+  line-height:1.4;
+}
+.flag-strip{
+  width:80px;
+  height:40px;
+  border-radius:4px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.2);
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);
+  display:flex;
+  flex-direction:column;
+}
+.flag-strip img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.left-footer{
+  position:absolute;
+  bottom:20px;
+  left:0;right:0;
+  text-align:center;
+  font-size:9px;
+  color:rgba(255,255,255,0.3);
+  letter-spacing:0.5px;
+  z-index:1;
+}
+
+/* ── RIGHT PANEL — login form ──────────────── */
+.right-panel{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 24px;
+  background:var(--navy2);
+  position:relative;
+  overflow-y:auto;
+}
+.right-panel::before{
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(26,79,160,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(26,79,160,.05) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+}
+
+.card{
+  width:100%;
+  max-width:480px;
+  position:relative;
+  z-index:1;
+}
+
+/* ── FORM HEADER ────────────────────────────── */
+.form-header{
+  margin-bottom:28px;
+}
+.form-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(201,168,76,0.12);
+  border:1px solid rgba(201,168,76,0.25);
+  border-radius:20px;
+  padding:4px 12px;
+  margin-bottom:14px;
+}
+.form-badge-dot{
+  width:6px;height:6px;
+  background:var(--gold);
+  border-radius:50%;
+}
+.form-badge span{
+  font-size:10px;
+  font-weight:600;
+  color:var(--gold2);
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+}
+.form-title{
+  font-family:'Crimson Pro',serif;
+  font-size:28px;
+  font-weight:700;
+  color:var(--white);
+  line-height:1.2;
+  margin-bottom:6px;
+}
+.form-sub{
+  font-size:13px;
+  color:var(--steel);
+  line-height:1.55;
+}
+
+/* ── FIELD GROUPS ───────────────────────────── */
+.fields{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-bottom:18px;
+}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{
+  font-size:10.5px;
+  font-weight:700;
+  color:rgba(255,255,255,0.45);
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+}
+.fg input{
+  padding:12px 14px;
+  background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:8px;
+  font-size:13.5px;
+  font-family:inherit;
+  color:var(--white);
+  outline:none;
+  transition:border .15s,background .15s;
+}
+.fg input::placeholder{color:rgba(255,255,255,0.2)}
+.fg input:focus{
+  border-color:var(--gold);
+  background:rgba(201,168,76,0.05);
+}
+
+/* ── SUBMIT BUTTON ──────────────────────────── */
+.btn-submit{
+  width:100%;
+  padding:13px;
+  background:linear-gradient(135deg,#1A4FA0,#2563EB);
+  color:var(--white);
+  border:none;
+  border-radius:8px;
+  font-size:13.5px;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
+  letter-spacing:0.3px;
+  transition:opacity .15s,transform .1s;
+  position:relative;
+  overflow:hidden;
+}
+.btn-submit::after{
+  content:'';
+  position:absolute;
+  top:0;left:-100%;right:0;bottom:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+  transition:left .4s;
+}
+.btn-submit:hover::after{left:100%}
+.btn-submit:hover{opacity:0.9}
+.btn-submit:active{transform:scale(.99)}
+.btn-submit:disabled{opacity:.45;cursor:not-allowed}
+.spinner{
+  width:16px;height:16px;
+  border:2px solid rgba(255,255,255,0.3);
+  border-top-color:white;
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+  display:inline-block;
+  vertical-align:middle;
+  margin-right:8px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── ERROR MESSAGE ──────────────────────────── */
+.err-msg{
+  background:rgba(220,38,38,0.1);
+  border:1px solid rgba(220,38,38,0.3);
+  color:#FCA5A5;
+  padding:10px 14px;
+  border-radius:7px;
+  font-size:12.5px;
+  margin-top:12px;
+  display:none;
+}
+
+/* ── SECTION DIVIDER ────────────────────────── */
+.sect-divider{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:22px 0 8px;
+}
+.sect-divider::before,.sect-divider::after{
+  content:'';flex:1;height:1px;
+  background:rgba(255,255,255,0.07);
+}
+.sect-divider span{
+  font-size:9.5px;
+  color:rgba(255,255,255,0.25);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  white-space:nowrap;
+}
+
+/* ── DEMO SECTION ───────────────────────────── */
+.demo-section-title{
+  font-size:9.5px;
+  font-weight:700;
+  color:rgba(255,255,255,0.4);
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  margin:14px 0 6px;
+  padding:0 2px;
+}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.demo-grid-1{display:grid;grid-template-columns:1fr;gap:6px}
+.demo-btn{
+  padding:9px 11px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .12s,border .12s;
+  text-align:left;
+  display:block;
+  font-family:inherit;
+}
+.demo-btn:hover{
+  background:rgba(26,79,160,0.2);
+  border-color:rgba(26,79,160,0.5);
+}
+.demo-role{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.demo-name{font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;line-height:1.3}
+.demo-sub{font-size:8.5px;color:rgba(255,255,255,0.3);margin-top:1px}
+.role-employee{color:#60A5FA}
+.role-admin{color:#A78BFA}
+.role-fleet{color:#34D399}
+.role-driver{color:#FBBF24}
+.role-director{color:#F87171}
+.role-hr{color:#22D3EE}
+.role-standby{color:#EC4899}
+.demo-loading{
+  text-align:center;
+  padding:12px;
+  color:rgba(255,255,255,0.3);
+  font-size:11px;
+}
+
+/* ── FORM FOOTER ────────────────────────────── */
+.form-footer{
+  margin-top:24px;
+  padding-top:16px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.footer-coa{
+  width:28px;height:28px;
+  opacity:0.35;
+  flex-shrink:0;
+}
+.footer-coa img{width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
+.footer-text{
+  font-size:10px;
+  color:rgba(255,255,255,0.25);
+  line-height:1.55;
+}
+
+/* ── RESPONSIVE ─────────────────────────────── */
+@media(max-width:720px){
+  .page{flex-direction:column}
+  .left-panel{
+    width:100%;
+    min-width:unset;
+    padding:30px 20px;
+    flex-direction:row;
+    justify-content:center;
+    gap:18px;
+    min-height:auto;
+  }
+  .left-panel-inner{
+    flex-direction:row;
+    text-align:left;
+    gap:14px;
+  }
+  .coa-wrap{width:64px;height:64px;padding:8px}
+  .kingdom-name{font-size:16px}
+  .kingdom-sub{display:none}
+  .divider-gold,.system-title,.flag-strip{display:none}
+  .left-footer{display:none}
+  .right-panel{padding:24px 16px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LEFT: Government Branding Panel -->
+  <div class="left-panel">
+    <div class="left-panel-inner">
+      <div class="coa-wrap">
+        <img src="Coat_of_arms_of_Lesotho.png" alt="Coat of Arms of Lesotho">
+      </div>
+      <div class="kingdom-name">Kingdom of Lesotho</div>
+      <div class="kingdom-sub">Khotso · Pula · Nala</div>
+      <div class="divider-gold"></div>
+      <div class="system-title">Government Fleet<br>Management System</div>
+      <div class="flag-strip">
+        <img src="flag.png" alt="Flag of Lesotho">
+      </div>
+    </div>
+    <div class="left-footer">Authorised Personnel Only &nbsp;·&nbsp; All Activity is Logged</div>
+  </div>
+
+  <!-- RIGHT: Login Form -->
+  <div class="right-panel">
+    <div class="card">
+
+      <div class="form-header">
+        <div class="form-badge">
+          <div class="form-badge-dot"></div>
+          <span>Secure Government Portal</span>
+        </div>
+        <div class="form-title">Sign In to GovRide</div>
+        <div class="form-sub">Enter your official government credentials to access<br>the Fleet Command platform.</div>
+      </div>
+
+      <div class="fields">
+        <div class="fg">
+          <label>Official Email Address</label>
+          <input type="email" id="email" placeholder="name@gov.ls" autocomplete="email">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+        </div>
+      </div>
+
+      <button class="btn-submit" id="login-btn" onclick="doLogin()">
+        <span class="spinner" id="spinner" style="display:none"></span>
+        Sign In
+      </button>
+      <div class="err-msg" id="err-msg"></div>
+
+      <div class="sect-divider"><span>Quick Demo Sign-In &nbsp;·&nbsp; Password: demo123</span></div>
+
+      <!-- Demo buttons are populated dynamically from the live database -->
+      <div id="demo-ministries">
+        <div class="demo-loading">Loading demo accounts&hellip;</div>
+      </div>
+
+      <div class="demo-section-title">Global System Users</div>
+      <div class="demo-grid-1" id="demo-fleet"></div>
+
+      <div class="demo-section-title">Active Drivers &mdash; One Per District</div>
+      <div class="demo-grid" id="demo-drivers"></div>
+
+      <div class="demo-section-title">Standby Providers &mdash; Private Vehicle Operators</div>
+      <div class="demo-grid" id="demo-standby"></div>
+
+      <div class="form-footer">
+        <div class="footer-coa"><img src="Coat_of_arms_of_Lesotho.png" alt=""></div>
+        <div class="footer-text">
+          Government of Lesotho &nbsp;&bull;&nbsp; Ministry Fleet Management<br>
+          Authorised users only &nbsp;&bull;&nbsp; All activity is logged and monitored
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+const DEMO_PW = 'demo123';
+
+function fillDemo(email, pw){
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pw || DEMO_PW;
+  document.getElementById('err-msg').style.display = 'none';
+}
+
+async function doLogin(){
+  const email = document.getElementById('email').value.trim();
+  const pw    = document.getElementById('password').value;
+  const btn   = document.getElementById('login-btn');
+  const spin  = document.getElementById('spinner');
+  const errEl = document.getElementById('err-msg');
+  if(!email || !pw){ showErr('Please enter your email and password.'); return; }
+  btn.disabled = true;
+  spin.style.display = 'inline-block';
+  errEl.style.display = 'none';
+  try{
+    const r = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password: pw}),
+    });
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.detail || 'Login failed');
+    localStorage.setItem('gr_t', data.access_token);
+    localStorage.setItem('gr_u', JSON.stringify(data.user));
+    window.location.href = '/app/';
+  } catch(e){
+    showErr(e.message);
+  } finally{
+    btn.disabled = false;
+    spin.style.display = 'none';
+  }
+}
+
+function showErr(msg){
+  const e = document.getElementById('err-msg');
+  e.textContent = msg;
+  e.style.display = 'block';
+}
+
+document.addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+
+// Auto-redirect if already logged in
+const existingToken = localStorage.getItem('gr_t');
+if(existingToken){
+  fetch(API + '/auth/verify', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({token: existingToken}),
+  }).then(r => r.json())
+    .then(d => { if(d.valid) window.location.href = '/app/'; })
+    .catch(() => {});
+}
+
+// Build demo button grid from the live database
+async function loadDemoButtons(){
+  try{
+    const [ur, drv, stb] = await Promise.all([
+      fetch(API + '/api/users/by-role').then(r => r.json()),
+      fetch(API + '/api/users/by-role?role=driver').then(r => r.json()),
+      fetch(API + '/api/users/by-role?role=standby_provider').then(r => r.json()),
+    ]);
+    const users = ur.users || [];
+
+    // Group by ministry
+    const byMin = {};
+    users.forEach(u => {
+      if(!u.ministry_id) return;
+      (byMin[u.ministry_id] = byMin[u.ministry_id] || []).push(u);
+    });
+    const ministryIds = Object.keys(byMin).sort();
+
+    function roleLabel(u){
+      const t = (u.position_title || '').toLowerCase();
+      if(t.includes('director'))     return {cls:'role-director', label:'Director (Priority)'};
+      if(t.includes('hr'))           return {cls:'role-hr',       label:'HR Employee'};
+      if(u.role === 'admin_manager') return {cls:'role-admin',    label:'Admin Manager'};
+      if(u.role === 'fleet_manager') return {cls:'role-fleet',    label:'Fleet Manager'};
+      if(u.role === 'driver')        return {cls:'role-driver',   label:'Driver'};
+      if(u.role === 'standby_provider') return {cls:'role-standby', label:'Standby Provider'};
+      return {cls:'role-employee', label:'Employee'};
+    }
+
+    function btn(u, hint){
+      const r = roleLabel(u);
+      return `<button class="demo-btn" onclick="fillDemo('${u.email}')">
+        <div class="demo-role ${r.cls}">${r.label}</div>
+        <div class="demo-name">${u.name}</div>
+        <div class="demo-sub">${hint || u.position_title || ''}</div>
+      </button>`;
+    }
+
+    // Ministry blocks
+    let ministryHtml = '';
+    ministryIds.forEach(mid => {
+      const list = byMin[mid];
+      const director = list.find(u => (u.position_title||'').toLowerCase().includes('director'));
+      const adminMgr = list.find(u => u.role === 'admin_manager' && !(u.position_title||'').toLowerCase().includes('director'));
+      const hr       = list.find(u => u.role === 'hr_employee' || (u.position_title||'').toLowerCase().includes('hr'));
+      const employee = list.find(u => u.role === 'employee' && !(u.position_title||'').toLowerCase().includes('hr'));
+      const ministryName = (list[0] && list[0].ministry_name) || mid;
+      ministryHtml += `<div class="demo-section-title">${mid} &middot; ${ministryName}</div>`;
+      ministryHtml += '<div class="demo-grid">';
+      [director, adminMgr, hr, employee].forEach(u => { if(u) ministryHtml += btn(u); });
+      ministryHtml += '</div>';
+    });
+    document.getElementById('demo-ministries').innerHTML =
+      ministryHtml || '<div class="demo-loading">No ministry users found in the seed.</div>';
+
+    // Fleet manager
+    const fm = users.find(u => u.role === 'fleet_manager');
+    document.getElementById('demo-fleet').innerHTML = fm ? btn(fm, 'System-wide') : '';
+
+    // Drivers — use real user accounts (not DRIVER_POOL guesses)
+    const driverUsers = drv.users || [];
+    document.getElementById('demo-drivers').innerHTML = driverUsers.length ? driverUsers.map(d => `
+      <button class="demo-btn" onclick="fillDemo('${d.email}')">
+        <div class="demo-role role-driver">Driver</div>
+        <div class="demo-name">${d.name}</div>
+        <div class="demo-sub">${d.office_district || '—'}</div>
+      </button>
+    `).join('') : '<div class="demo-loading">No driver accounts found — seed the database first.</div>';
+
+    // Standby Providers
+    const standbyUsers = stb.users || [];
+    document.getElementById('demo-standby').innerHTML = standbyUsers.length ? standbyUsers.map(s => `
+      <button class="demo-btn" onclick="fillDemo('${s.email}')">
+        <div class="demo-role role-standby">Standby Provider</div>
+        <div class="demo-name">${s.name}</div>
+        <div class="demo-sub">${s.position_title || 'Private Operator'}</div>
+      </button>
+    `).join('') : '<div class="demo-loading">No standby provider accounts found.</div>';
+
+  } catch(e){
+    document.getElementById('demo-ministries').innerHTML =
+      '<div class="demo-loading">Could not load demo accounts: ' + (e.message || 'network error') + '</div>';
+  }
+}
+
+loadDemoButtons();
+</script>
+</body>
+</html>

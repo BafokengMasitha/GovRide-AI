@@ -1,0 +1,24 @@
+{
+  "model_version": "v20260425_0913",
+  "trained_at": "2026-04-25T09:13:40.674993",
+  "training_rows": 10000,
+  "contamination": 0.02,
+  "alpha": 0.1,
+  "z_threshold": 3.0,
+  "fuel_ratio_mean": 2.9208329610727195,
+  "fuel_ratio_std": 0.5173842551583956,
+  "fleet_mean_rate": 4.552320000000001,
+  "fleet_rate_std": 1.2611929584198591,
+  "feature_columns": [
+    "distance_km",
+    "terrain_difficulty_score",
+    "base_fuel_rate",
+    "expected_fuel_lsl",
+    "actual_fuel_lsl",
+    "fuel_ratio",
+    "rate_per_km",
+    "rate_deviation",
+    "road_type_enc",
+    "elevation_gain_norm"
+  ]
+}

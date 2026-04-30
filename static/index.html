@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GovRide AI — Fleet Command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ══ APP ══ -->
+<div id="ap">
+  <aside id="sb">
+    <div class="sbl">
+      <div class="sbm"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><div class="sbw">GovRide AI</div><div class="sbt">Fleet Command</div></div>
+    </div>
+    <div class="sb-body" id="sbnav"></div>
+    <div class="sbf">
+      <div class="sb-user">
+        <div class="sbav" id="sbav">?</div>
+        <div><div class="sbun" id="sbnm">—</div><div class="sbur" id="sbrl">—</div></div>
+        <button class="sbout" onclick="logout()" title="Sign out"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+      </div>
+    </div>
+  </aside>
+  <div id="main">
+    <header id="hdr">
+      <div class="htitle" id="httl">Dashboard</div>
+      <div class="hpill"><div class="pdot"></div>Live</div>
+      <button class="btn bg bsm" onclick="refresh()">↺ Refresh</button>
+      <button id="bell-btn" onclick="navToInbox()" style="position:relative;background:none;border:none;cursor:pointer;padding:5px 7px;border-radius:7px;color:var(--slate);display:flex;align-items:center;gap:3px;transition:background .12s" onmouseover="this.style.background='var(--smoke)'" onmouseout="this.style.background='none'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span id="bell-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--err);color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:99px;min-width:14px;text-align:center"></span>
+      </button>
+      <button class="btn bp bsm" id="hdract" style="display:none" onclick="openTripModal()">+ New Trip</button>
+    </header>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+<div class="mbg" id="mnewtrip">
+  <div class="modal" style="width:620px;max-width:96vw">
+    <div class="mhd"><span class="mttl">New Trip Request</span><button class="mx" onclick="cm('mnewtrip')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="al ai" style="margin-bottom:10px">
+      <b>Two ways to set your pickup &amp; destination:</b>
+      &nbsp;1) Tap the map (green pin = pickup, red pin = destination), or
+      &nbsp;2) type addresses below — the map will try to find them and draw a route.
+    </div>
+    <div id="nt-map-wrap" style="height:300px;border:1px solid var(--mist);border-radius:9px;overflow:hidden;margin-bottom:10px;position:relative">
+      <div id="nt-map" style="width:100%;height:100%"></div>
+      <div id="nt-map-legend" style="position:absolute;top:8px;right:8px;background:#fff;border:1px solid var(--mist);border-radius:7px;padding:6px 9px;font-size:10.5px;box-shadow:var(--s1);z-index:500">
+        <div style="font-weight:700;margin-bottom:3px;color:var(--slate);font-size:9px;text-transform:uppercase;letter-spacing:.5px">Next tap</div>
+        <div id="nt-next-tap" style="color:var(--ok);font-weight:700">📍 Pickup pin</div>
+      </div>
+      <button type="button" id="nt-map-reset" style="position:absolute;bottom:8px;right:8px;background:#fff;border:1px solid var(--mist);border-radius:7px;padding:4px 9px;font-size:10.5px;cursor:pointer;box-shadow:var(--s1);z-index:500" onclick="resetTripMapPins()">↺ Reset pins</button>
+    </div>
+    <div id="nt-route-km" style="display:none;background:rgba(26,86,255,.08);border:1px solid rgba(26,86,255,.25);color:#1A56FF;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:600;margin-bottom:8px;text-align:center"></div>
+    <div class="fgrid">
+      <div class="fg">
+        <label>Pickup Location <span style="color:var(--ok)">●</span></label>
+        <div style="display:flex;gap:5px">
+          <input class="fi" id="nt-pu" placeholder="Tap the map or type an address" style="flex:1">
+          <button type="button" class="btn bg" style="padding:8px 11px;font-size:11px;margin:0" onclick="findOnMap('pickup')">Find</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Destination <span style="color:var(--err)">●</span></label>
+        <div style="display:flex;gap:5px">
+          <input class="fi" id="nt-ds" placeholder="Tap the map or type an address" style="flex:1">
+          <button type="button" class="btn bg" style="padding:8px 11px;font-size:11px;margin:0" onclick="findOnMap('destination')">Find</button>
+        </div>
+      </div>
+      <div class="fg"><label>Date &amp; Time</label><input class="fi" type="datetime-local" id="nt-dt"></div>
+      <div class="fg"><label>Passengers</label><input class="fi" type="number" id="nt-px" value="1" min="1" max="14"></div>
+      <div class="fg fc2"><label>Official Purpose</label><textarea class="fi" id="nt-pr" placeholder="State the official reason for this government trip…"></textarea></div>
+    </div>
+    <input type="hidden" id="nt-pu-lat"><input type="hidden" id="nt-pu-lon">
+    <input type="hidden" id="nt-ds-lat"><input type="hidden" id="nt-ds-lon">
+    <div id="nt-terrain-info" style="margin-top:8px"></div>
+    <div style="display:flex;gap:16px;padding:4px 0">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--slate)"><input type="checkbox" id="nt-rt"> Return trip (vehicle &amp; driver held)</label>
+    </div>
+    <div class="mft">
+      <button class="btn bg" onclick="cm('mnewtrip')">Cancel</button>
+      <button id="nt-submit-btn" class="btn bp" onclick="submitTripModal()">Submit Request →</button>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="mgeneric">
+  <div class="modal">
+    <div class="mhd"><span class="mttl" id="modal-title">Action</span><button class="mx" onclick="cm('mgeneric')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="modal-body" style="padding:4px 0 8px"></div>
+    <div class="mft"><button class="btn bg" onclick="cm('mgeneric')">Cancel</button><button id="modal-confirm" class="btn bp">Confirm</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="mapprove">
+  <div class="modal">
+    <div class="mhd"><span class="mttl">Approve / Reject Trip</span><button class="mx" onclick="cm('mapprove')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="mappr-info" style="background:var(--pearl);padding:9px 11px;border-radius:7px;margin-bottom:11px;font-size:11.5px;border:1px solid #E8EDF4"></div>
+    <div class="fg"><label>Rejection Reason (leave blank to approve)</label><input class="fi" id="mappr-rsn" placeholder="Optional reason if rejecting"></div>
+    <input type="hidden" id="mappr-id">
+    <div class="mft">
+      <button class="btn berr" onclick="decideTrip(false)">✗ Reject</button>
+      <button class="btn bok" onclick="decideTrip(true)">✓ Approve &amp; Allocate</button>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="moverride">
+  <div class="modal">
+    <div class="mhd"><span class="mttl">Override Allocation</span><button class="mx" onclick="cm('moverride')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="mov-info" style="font-size:11.5px;background:var(--pearl);padding:8px 11px;border-radius:7px;margin-bottom:11px;border:1px solid #E8EDF4"></div>
+    <div class="fgrid">
+      <div class="fg"><label>New Vehicle ID (optional)</label><input class="fi" id="ov-vid" placeholder="Leave blank = system picks"></div>
+      <div class="fg"><label>New Driver ID (optional)</label><input class="fi" id="ov-did" placeholder="Leave blank = system picks"></div>
+    </div>
+    <input type="hidden" id="ov-tid">
+    <div class="mft"><button class="btn bg" onclick="cm('moverride')">Cancel</button><button class="btn bp" onclick="submitOverride()">Confirm Override</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="mtoken">
+  <div class="modal" style="max-width:340px">
+    <div class="mhd"><span class="mttl">Authentication Token</span><button class="mx" onclick="cm('mtoken')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="mtok-body"></div>
+  </div>
+</div>
+
+<div class="mbg" id="mdrvst">
+  <div class="modal" style="max-width:380px">
+    <div class="mhd"><span class="mttl">Update Driver Status</span><button class="mx" onclick="cm('mdrvst')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="mdrvst-info" style="font-size:12px;margin-bottom:12px"></div>
+    <div class="fg" style="margin-bottom:10px"><label>New Status</label>
+      <select class="fi" id="mdrvst-sel">
+        <option value="available">Available — Ready for allocation</option>
+        <option value="off_duty">Off Duty — Not available</option>
+        <option value="suspended">Suspended — Hours limit</option>
+      </select>
+    </div>
+    <div class="fg"><label>Reason (optional)</label><input class="fi" id="mdrvst-rsn" placeholder="e.g. Annual leave"></div>
+    <input type="hidden" id="mdrvst-id">
+    <div class="mft"><button class="btn bg" onclick="cm('mdrvst')">Cancel</button><button class="btn bp" onclick="submitDriverStatus()">Update Status</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="mbudget">
+  <div class="modal" style="max-width:400px">
+    <div class="mhd"><span class="mttl">Set Ministry Budget</span><button class="mx" onclick="cm('mbudget')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="al ai" style="margin-bottom:10px">Set the transport budget for your ministry. The system tracks all CPK-billed trips against this limit.</div>
+    <div class="fgrid">
+      <div class="fg fc2"><label>Budget Amount (LSL)</label><input class="fi" type="number" id="mbgt-amt" placeholder="e.g. 125000" step="500"></div>
+      <div class="fg"><label>Period Label</label><input class="fi" id="mbgt-period" placeholder="e.g. 2025-Q2"></div>
+      <div class="fg"><label>Notes</label><input class="fi" id="mbgt-notes" placeholder="Annual transport allocation"></div>
+    </div>
+    <input type="hidden" id="mbgt-mid">
+    <div class="mft"><button class="btn bg" onclick="cm('mbudget')">Cancel</button><button class="btn bp" onclick="submitBudget()">Save Budget</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="mcreateroutine">
+  <div class="modal" style="width:660px;max-width:96vw">
+    <div class="mhd"><span class="mttl">Create Pre-Approved Trip Template</span><button class="mx" onclick="cm('mcreateroutine')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="al apu" style="margin-bottom:10px">Trips using this template are <b>automatically approved</b> — employees skip admin review and go straight to fleet allocation.</div>
+    <!-- Destination map picker -->
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--slate);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px">📍 Tap map to set pickup &amp; destination</div>
+      <div id="cr-map-wrap" style="height:240px;border:1px solid var(--mist);border-radius:9px;overflow:hidden;position:relative">
+        <div id="cr-map" style="width:100%;height:100%"></div>
+        <div id="cr-map-legend" style="position:absolute;top:8px;right:8px;background:#fff;border:1px solid var(--mist);border-radius:7px;padding:5px 9px;font-size:10px;box-shadow:var(--s1);z-index:500">
+          <div style="font-weight:700;margin-bottom:2px;color:var(--slate);font-size:9px;text-transform:uppercase;letter-spacing:.4px">Next tap</div>
+          <div id="cr-next-tap" style="color:var(--ok);font-weight:700">📍 Pickup pin</div>
+        </div>
+        <button type="button" style="position:absolute;bottom:8px;right:8px;background:#fff;border:1px solid var(--mist);border-radius:7px;padding:4px 9px;font-size:10.5px;cursor:pointer;box-shadow:var(--s1);z-index:500" onclick="resetRoutinePins()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="fgrid">
+      <div class="fg fc2"><label>Template Name</label><input class="fi" id="cr-name" placeholder="e.g. Weekly Health Inspection — Mohale's Hoek"></div>
+      <div class="fg fc2"><label>Description</label><input class="fi" id="cr-desc" placeholder="Brief description"></div>
+      <div class="fg">
+        <label>Pickup Location <span style="color:var(--ok)">●</span></label>
+        <div style="display:flex;gap:5px">
+          <input class="fi" id="cr-pu" placeholder="Tap map or type address" style="flex:1" oninput="crGeocodeDelay('pickup')">
+          <button type="button" class="btn bg" style="padding:8px 11px;font-size:11px;margin:0" onclick="crGeocode('pickup')">Find</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Destination <span style="color:var(--err)">●</span></label>
+        <div style="display:flex;gap:5px">
+          <input class="fi" id="cr-ds" placeholder="Tap map or type address" style="flex:1" oninput="crGeocodeDelay('destination')">
+          <button type="button" class="btn bg" style="padding:8px 11px;font-size:11px;margin:0" onclick="crGeocode('destination')">Find</button>
+        </div>
+      </div>
+      <div class="fg"><label>Pickup District</label><select class="fi" id="cr-pd"></select></div>
+      <div class="fg"><label>Destination District</label><select class="fi" id="cr-dd"></select></div>
+      <div class="fg fc2"><label>Destination Detail / Landmark</label><input class="fi" id="cr-dhint" placeholder="e.g. Mohale's Hoek District Hospital"></div>
+      <div class="fg fc2"><label>Standard Purpose</label><input class="fi" id="cr-purpose" placeholder="e.g. Weekly health facility inspection"></div>
+      <div class="fg"><label>Default Passengers</label><input class="fi" type="number" id="cr-pax" value="1" min="1"></div>
+      <div class="fg"><label>Max Passengers</label><input class="fi" type="number" id="cr-maxpax" value="4" min="1"></div>
+      <div class="fg"><label>Vehicle Hint Override</label>
+        <select class="fi" id="cr-vhint">
+          <option value="">Auto (from terrain)</option>
+          <option value="sedan_ok">Sedan OK</option>
+          <option value="suv_preferred">SUV Preferred</option>
+          <option value="4x4_required">4x4 Required</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Allowed Employees <span style="color:var(--slate);font-weight:400">(blank = all ministry)</span></label>
+        <select class="fi" id="cr-users-sel" multiple style="height:90px;font-size:11.5px" title="Hold Ctrl/Cmd to select multiple">
+          <option disabled value="">Loading employees…</option>
+        </select>
+        <div style="font-size:10px;color:var(--slate);margin-top:3px">Hold <kbd style="font-size:9px;padding:1px 4px;border:1px solid var(--mist);border-radius:3px">Ctrl</kbd> / <kbd style="font-size:9px;padding:1px 4px;border:1px solid var(--mist);border-radius:3px">⌘</kbd> to select multiple. Leave blank to allow all.</div>
+      </div>
+    </div>
+    <input type="hidden" id="cr-pu-lat"><input type="hidden" id="cr-pu-lon">
+    <input type="hidden" id="cr-ds-lat"><input type="hidden" id="cr-ds-lon">
+    <div class="mft"><button class="btn bg" onclick="cm('mcreateroutine')">Cancel</button><button class="btn bpu" onclick="submitCreateRoutine()">★ Create Template</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="mdirector">
+  <div class="modal" style="max-width:420px">
+    <div class="mhd"><span class="mttl">Director Digital Signature</span><button class="mx" onclick="cm('mdirector')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="al aerr" style="margin-bottom:10px">This trip requires your digital signature to grant priority elevation. This is a one-time exception and does not restore the admin's token quota.</div>
+    <div id="mdir-info" style="background:var(--pearl);padding:9px 11px;border-radius:7px;margin-bottom:11px;font-size:11.5px;border:1px solid #E8EDF4"></div>
+    <input type="hidden" id="mdir-tid">
+    <input type="hidden" id="mdir-admin">
+    <div class="mft">
+      <button class="btn bg" onclick="cm('mdirector')">Cancel</button>
+      <button class="btn berr" onclick="submitDirectorApproval()">📝 Sign &amp; Approve Elevation</button>
+    </div>
+  </div>
+</div>
+
+<div class="mbg" id="mroutinesubmit">
+  <div class="modal" style="max-width:460px">
+    <div class="mhd"><span class="mttl">Submit Routine Trip</span><button class="mx" onclick="cm('mroutinesubmit')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="mrs-info" class="al apu" style="margin-bottom:10px"></div>
+    <div class="fg" style="margin-bottom:9px"><label>Trip Date &amp; Time</label><input class="fi" type="datetime-local" id="mrs-dt"></div>
+    <div class="fg" style="margin-bottom:9px"><label>Passengers</label><input class="fi" type="number" id="mrs-px" value="1" min="1"></div>
+    <div class="fg"><label>Notes (optional)</label><input class="fi" id="mrs-notes" placeholder="Any additional notes"></div>
+    <input type="hidden" id="mrs-tid">
+    <div class="mft"><button class="btn bg" onclick="cm('mroutinesubmit')">Cancel</button><button id="mrs-submit-btn" class="btn bpu" onclick="submitRoutineTrip()">★ Submit Pre-Approved Trip →</button></div>
+  </div>
+</div>
+
+<div id="ts"></div>
+
+<!-- ══ JAVASCRIPT MODULES ══ -->
+<script src="js/core.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/hr.js"></script>
+<script src="js/fleet.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/employee.js"></script>
+<script src="js/driver.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/fuel.js"></script>
+</body>
+</html>

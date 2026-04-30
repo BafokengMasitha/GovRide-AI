@@ -1,0 +1,11 @@
+parking_lot_id,parking_lot_name,district,capital,capacity,terrain_profile,latitude,longitude,status
+PL-01,Maseru District Government Fleet Park,Maseru,Maseru,25,urban,-29.3167,27.4833,active
+PL-02,Berea District Government Fleet Park,Berea,Teyateyaneng,25,urban,-29.1464,27.7489,active
+PL-03,Leribe District Government Fleet Park,Leribe,Hlotse,25,urban,-28.878,28.05,active
+PL-04,Butha-Buthe District Government Fleet Park,Butha-Buthe,Butha-Buthe,25,hilly,-28.767,28.2494,active
+PL-05,Mokhotlong District Government Fleet Park,Mokhotlong,Mokhotlong,25,mountainous,-29.2894,29.0667,active
+PL-06,Thaba-Tseka District Government Fleet Park,Thaba-Tseka,Thaba-Tseka,25,mountainous,-29.522,28.608,active
+PL-07,Mafeteng District Government Fleet Park,Mafeteng,Mafeteng,25,flat,-29.82,27.24,active
+PL-08,Mohale's Hoek District Government Fleet Park,Mohale's Hoek,Mohale's Hoek,25,hilly,-30.158,27.483,active
+PL-09,Quthing District Government Fleet Park,Quthing,Quthing,25,hilly,-30.4,27.7,active
+PL-10,Qacha's Nek District Government Fleet Park,Qacha's Nek,Qacha's Nek,25,mountainous,-30.116,28.683,active

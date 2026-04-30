@@ -1,0 +1,101 @@
+user_id,name,role,position_title,ministry_id,ministry_name,office_district,email,phone,employment_status
+USR-001,Bohlokoa Makhabane,admin_manager,Admin Manager,MIN-001,Ministry of Public Service,Maseru,bohlokoa.makhabane@min001.gov.ls,+266 51100001,active
+USR-002,Neo Mokhema,admin_manager,Director,MIN-001,Ministry of Public Service,Maseru,neo.mokhema@min001.gov.ls,+266 52100002,active
+USR-003,Matšoara Letsie,employee,HR Employee,MIN-001,Ministry of Public Service,Maseru,matsoara.letsie@min001.gov.ls,+266 53100003,active
+USR-004,Masechaba Motsamai,employee,Employee,MIN-001,Ministry of Public Service,Maseru,masechaba.motsamai@min001.gov.ls,+266 54100004,active
+USR-005,Mabatho Kapa,employee,Employee,MIN-001,Ministry of Public Service,Maseru,mabatho.kapa@min001.gov.ls,+266 55100005,active
+USR-006,Khotso Tsoaeli,employee,Employee,MIN-001,Ministry of Public Service,Maseru,khotso.tsoaeli@min001.gov.ls,+266 56100006,active
+USR-007,Mmathato Mokone,employee,Employee,MIN-001,Ministry of Public Service,Maseru,mmathato.mokone@min001.gov.ls,+266 57100007,active
+USR-008,Neo Ramoletsane,employee,Employee,MIN-001,Ministry of Public Service,Maseru,neo.ramoletsane@min001.gov.ls,+266 58100008,active
+USR-009,Motlatsi Letsie,employee,Employee,MIN-001,Ministry of Public Service,Maseru,motlatsi.letsie@min001.gov.ls,+266 59100009,active
+USR-010,Motsamai Khoali,employee,Employee,MIN-001,Ministry of Public Service,Maseru,motsamai.khoali@min001.gov.ls,+266 50100010,active
+USR-011,Neo Ralejoe,employee,Employee,MIN-001,Ministry of Public Service,Maseru,neo.ralejoe@min001.gov.ls,+266 51100011,active
+USR-012,Molefi Kapa,employee,Employee,MIN-001,Ministry of Public Service,Maseru,molefi.kapa@min001.gov.ls,+266 52100012,active
+USR-013,Tsotello Letsie,employee,Employee,MIN-001,Ministry of Public Service,Maseru,tsotello.letsie@min001.gov.ls,+266 53100013,active
+USR-014,Sello Tsoaeli,employee,Employee,MIN-001,Ministry of Public Service,Maseru,sello.tsoaeli@min001.gov.ls,+266 54100014,active
+USR-015,Keneuoe Mokhothu,employee,Employee,MIN-001,Ministry of Public Service,Maseru,keneuoe.mokhothu@min001.gov.ls,+266 55100015,active
+USR-016,Nthabiseng Rantšo,employee,Employee,MIN-001,Ministry of Public Service,Maseru,nthabiseng.rantso@min001.gov.ls,+266 56100016,active
+USR-017,Maseko Mokhema,employee,Employee,MIN-001,Ministry of Public Service,Maseru,maseko.mokhema@min001.gov.ls,+266 57100017,active
+USR-018,Teboho Sello,employee,Employee,MIN-001,Ministry of Public Service,Maseru,teboho.sello@min001.gov.ls,+266 58100018,active
+USR-019,Maseko Motsamai,employee,Employee,MIN-001,Ministry of Public Service,Maseru,maseko.motsamai@min001.gov.ls,+266 59100019,active
+USR-020,Khotso Molefe,employee,Employee,MIN-001,Ministry of Public Service,Maseru,khotso.molefe@min001.gov.ls,+266 50100020,active
+USR-021,Tshepo Matsoso,employee,Employee,MIN-001,Ministry of Public Service,Maseru,tshepo.matsoso@min001.gov.ls,+266 51100021,active
+USR-022,Mahlomola Khoali,employee,Employee,MIN-001,Ministry of Public Service,Maseru,mahlomola.khoali@min001.gov.ls,+266 52100022,active
+USR-023,Lebohang Mokone,employee,Employee,MIN-001,Ministry of Public Service,Maseru,lebohang.mokone@min001.gov.ls,+266 53100023,active
+USR-024,Rethabile Kapa,employee,Employee,MIN-001,Ministry of Public Service,Maseru,rethabile.kapa@min001.gov.ls,+266 54100024,active
+USR-025,Puleng Molefe,employee,Employee,MIN-001,Ministry of Public Service,Maseru,puleng.molefe@min001.gov.ls,+266 55100025,active
+USR-026,Khotso Ralejoe,employee,Employee,MIN-001,Ministry of Public Service,Maseru,khotso.ralejoe@min001.gov.ls,+266 56100026,active
+USR-027,Ts'epang Mohapi,employee,Employee,MIN-001,Ministry of Public Service,Maseru,tsepang.mohapi@min001.gov.ls,+266 57100027,active
+USR-028,Tšepo Lebese,employee,Employee,MIN-001,Ministry of Public Service,Maseru,tsepo.lebese@min001.gov.ls,+266 58100028,active
+USR-029,Lerato Mokone,employee,Employee,MIN-001,Ministry of Public Service,Maseru,lerato.mokone@min001.gov.ls,+266 59100029,active
+USR-030,Khanya Letsie,employee,Employee,MIN-001,Ministry of Public Service,Maseru,khanya.letsie@min001.gov.ls,+266 50100030,active
+USR-031,Ts'epang Ramoletsane,employee,Employee,MIN-001,Ministry of Public Service,Maseru,tsepang.ramoletsane@min001.gov.ls,+266 51100031,active
+USR-032,Relebohile Motsamai,employee,Employee,MIN-001,Ministry of Public Service,Maseru,relebohile.motsamai@min001.gov.ls,+266 52100032,active
+USR-033,Mphoentle Mokhema,employee,Employee,MIN-001,Ministry of Public Service,Maseru,mphoentle.mokhema@min001.gov.ls,+266 53100033,active
+USR-034,Rethabile Mohapi,admin_manager,Admin Manager,MIN-002,Ministry of Education and Training,Maseru,rethabile.mohapi@min002.gov.ls,+266 54100034,active
+USR-035,Nthabiseng Mohapi,admin_manager,Director,MIN-002,Ministry of Education and Training,Maseru,nthabiseng.mohapi@min002.gov.ls,+266 55100035,active
+USR-036,Mahlomola Sello,employee,HR Employee,MIN-002,Ministry of Education and Training,Maseru,mahlomola.sello@min002.gov.ls,+266 56100036,active
+USR-037,Khanya Mokhema,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,khanya.mokhema@min002.gov.ls,+266 57100037,active
+USR-038,Mats'epang Ntlhoki,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,matsepang.ntlhoki@min002.gov.ls,+266 58100038,active
+USR-039,Lineo Motloheloa,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,lineo.motloheloa@min002.gov.ls,+266 59100039,active
+USR-040,Nts'eliseng Majara,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,ntseliseng.majara@min002.gov.ls,+266 50100040,active
+USR-041,Nthabiseng Tsolo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,nthabiseng.tsolo@min002.gov.ls,+266 51100041,active
+USR-042,Mphoentle Mokhema,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,mphoentle.mokhema@min002.gov.ls,+266 52100042,active
+USR-043,Bohlokoa Ralejoe,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,bohlokoa.ralejoe@min002.gov.ls,+266 53100043,active
+USR-044,Relebohile Molapo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,relebohile.molapo@min002.gov.ls,+266 54100044,active
+USR-045,Palesa Letsie,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,palesa.letsie@min002.gov.ls,+266 55100045,active
+USR-046,Thabo Molapo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,thabo.molapo@min002.gov.ls,+266 56100046,active
+USR-047,Kamohelo Mokhema,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,kamohelo.mokhema@min002.gov.ls,+266 57100047,active
+USR-048,Lerato Sello,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,lerato.sello@min002.gov.ls,+266 58100048,active
+USR-049,Tšepo Molapo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,tsepo.molapo@min002.gov.ls,+266 59100049,active
+USR-050,Motlatsi Ramaema,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,motlatsi.ramaema@min002.gov.ls,+266 50100050,active
+USR-051,Kamohelo Tsolo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,kamohelo.tsolo@min002.gov.ls,+266 51100051,active
+USR-052,Teboho Monyane,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,teboho.monyane@min002.gov.ls,+266 52100052,active
+USR-053,Masechaba Majara,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,masechaba.majara@min002.gov.ls,+266 53100053,active
+USR-054,Rorisang Kapa,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,rorisang.kapa@min002.gov.ls,+266 54100054,active
+USR-055,Lebohang Tsoaeli,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,lebohang.tsoaeli@min002.gov.ls,+266 55100055,active
+USR-056,Mmathato Tsoaeli,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,mmathato.tsoaeli@min002.gov.ls,+266 56100056,active
+USR-057,Kamohelo Mohapi,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,kamohelo.mohapi@min002.gov.ls,+266 57100057,active
+USR-058,Relebohile Mafela,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,relebohile.mafela@min002.gov.ls,+266 58100058,active
+USR-059,Motsamai Ramaema,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,motsamai.ramaema@min002.gov.ls,+266 59100059,active
+USR-060,Khotso Mohlomi,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,khotso.mohlomi@min002.gov.ls,+266 50100060,active
+USR-061,Puleng Khiba,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,puleng.khiba@min002.gov.ls,+266 51100061,active
+USR-062,Bohlokoa Motloheloa,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,bohlokoa.motloheloa@min002.gov.ls,+266 52100062,active
+USR-063,Mabatho Rantšo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,mabatho.rantso@min002.gov.ls,+266 53100063,active
+USR-064,Lineo Ntlhoki,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,lineo.ntlhoki@min002.gov.ls,+266 54100064,active
+USR-065,Mphoentle Molefe,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,mphoentle.molefe@min002.gov.ls,+266 55100065,active
+USR-066,Lineo Tsolo,employee,Employee,MIN-002,Ministry of Education and Training,Maseru,lineo.tsolo@min002.gov.ls,+266 56100066,active
+USR-067,Pule Monyane,admin_manager,Admin Manager,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,pule.monyane@min003.gov.ls,+266 57100067,active
+USR-068,Rorisang Mokhothu,admin_manager,Director,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,rorisang.mokhothu@min003.gov.ls,+266 58100068,active
+USR-069,Mabatho Makhabane,employee,HR Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,mabatho.makhabane@min003.gov.ls,+266 59100069,active
+USR-070,Mabatho Kapa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,mabatho.kapa@min003.gov.ls,+266 50100070,active
+USR-071,Keneuoe Mthembu,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,keneuoe.mthembu@min003.gov.ls,+266 51100071,active
+USR-072,Puleng Mohlala,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,puleng.mohlala@min003.gov.ls,+266 52100072,active
+USR-073,Mmathato Motloheloa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,mmathato.motloheloa@min003.gov.ls,+266 53100073,active
+USR-074,Rethabile Mokhothu,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,rethabile.mokhothu@min003.gov.ls,+266 54100074,active
+USR-075,Lebohang Maseru,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lebohang.maseru@min003.gov.ls,+266 55100075,active
+USR-076,Boitumelo Maseru,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,boitumelo.maseru@min003.gov.ls,+266 56100076,active
+USR-077,Tshepo Sejake,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,tshepo.sejake@min003.gov.ls,+266 57100077,active
+USR-078,Bohlokoa Maseru,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,bohlokoa.maseru@min003.gov.ls,+266 58100078,active
+USR-079,Lineo Lebese,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lineo.lebese@min003.gov.ls,+266 59100079,active
+USR-080,Teboho Mohapi,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,teboho.mohapi@min003.gov.ls,+266 50100080,active
+USR-081,Nthabiseng Kapa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,nthabiseng.kapa@min003.gov.ls,+266 51100081,active
+USR-082,Pule Mokhothu,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,pule.mokhothu@min003.gov.ls,+266 52100082,active
+USR-083,Lineo Molapo,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lineo.molapo@min003.gov.ls,+266 53100083,active
+USR-084,Boipelo Maseribane,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,boipelo.maseribane@min003.gov.ls,+266 54100084,active
+USR-085,Puleng Mohapi,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,puleng.mohapi@min003.gov.ls,+266 55100085,active
+USR-086,Refiloe Majara,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,refiloe.majara@min003.gov.ls,+266 56100086,active
+USR-087,Palesa Majara,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,palesa.majara@min003.gov.ls,+266 57100087,active
+USR-088,Tšepo Ramoletsane,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,tsepo.ramoletsane@min003.gov.ls,+266 58100088,active
+USR-089,Khotso Ramaema,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,khotso.ramaema@min003.gov.ls,+266 59100089,active
+USR-090,Lerato Kapa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lerato.kapa@min003.gov.ls,+266 50100090,active
+USR-091,Masechaba Mafela,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,masechaba.mafela@min003.gov.ls,+266 51100091,active
+USR-092,Khanya Tšepiso,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,khanya.tsepiso@min003.gov.ls,+266 52100092,active
+USR-093,Rorisang Motloheloa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,rorisang.motloheloa@min003.gov.ls,+266 53100093,active
+USR-094,Lebohang Thabana,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lebohang.thabana@min003.gov.ls,+266 54100094,active
+USR-095,Lineo Rantšo,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,lineo.rantso@min003.gov.ls,+266 55100095,active
+USR-096,Motlatsi Kapa,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,motlatsi.kapa@min003.gov.ls,+266 56100096,active
+USR-097,Mats'epang Lebese,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,matsepang.lebese@min003.gov.ls,+266 57100097,active
+USR-098,Refiloe Notsi,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,refiloe.notsi@min003.gov.ls,+266 58100098,active
+USR-099,Khanya Mohapi,employee,Employee,MIN-003,"Ministry of Local Government, Chieftainship, Home Affairs and Police",Maseru,khanya.mohapi@min003.gov.ls,+266 59100099,active
+USR-100,Masechaba Nkosi,fleet_manager,Fleet Manager,,,Maseru,fleet.manager@govfleet.gov.ls,+266 51234567,active

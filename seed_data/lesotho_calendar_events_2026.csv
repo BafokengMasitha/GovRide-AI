@@ -1,0 +1,12 @@
+event_id,event_name,event_date,event_type,fleet_note
+EV-001,New Year's Day,2026-01-01,public_holiday,Reduced availability; avoid long-distance dispatch.
+EV-002,Moshoeshoe's Day,2026-03-11,public_holiday,Light operations only; keep district standby ready.
+EV-003,Good Friday,2026-04-03,public_holiday,Critical trips require prior approval.
+EV-004,Easter Monday,2026-04-06,public_holiday,Emergency response coverage only.
+EV-005,Workers' Day,2026-05-01,public_holiday,Ministry travel minimized; use standby pool.
+EV-006,Ascension Day,2026-05-14,public_holiday,Short-haul only; district parking lots stay staffed.
+EV-007,Africa Day,2026-05-25,public_holiday,Expect ceremonial travel in Maseru.
+EV-008,King's Birthday,2026-07-17,public_holiday,Vehicle inspections before ceremonies.
+EV-009,Independence Day,2026-10-04,public_holiday,High-demand month; deploy reserve drivers.
+EV-010,Christmas Day,2026-12-25,public_holiday,Service desk closed; standby coverage only.
+EV-011,Boxing Day,2026-12-26,public_holiday,Holiday coverage continues.

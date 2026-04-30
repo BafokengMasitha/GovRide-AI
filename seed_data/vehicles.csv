@@ -1,0 +1,101 @@
+vehicle_id,registration_number,vehicle_type,fuel_type,capacity,current_status,readiness_score,odometer_km,last_service_odometer_km,manufacture_date,last_service_date,location,current_latitude,current_longitude,district,parking_lot_id
+VH-001,LES-GOV-0001,suv,diesel,6,maintenance,0.55,171138,162127,2023-01-02,2025-12-06,Maseru District Government Fleet Park,-29.361012,27.484083,Maseru,PL-01
+VH-002,LES-GOV-0002,4x4,diesel,6,available,0.64,35815,23553,2020-02-20,2025-11-04,Berea District Government Fleet Park,-29.10224,27.755868,Berea,PL-02
+VH-003,LES-GOV-0003,suv,diesel,6,available,0.55,127897,115927,2018-10-03,2025-12-11,Leribe District Government Fleet Park,-28.834529,28.020426,Leribe,PL-03
+VH-004,LES-GOV-0004,sedan,petrol,4,available,0.55,121752,118408,2023-04-09,2025-10-15,Butha-Buthe District Government Fleet Park,-28.785382,28.274586,Butha-Buthe,PL-04
+VH-005,LES-GOV-0005,suv,diesel,6,available,0.55,180833,170409,2019-01-15,2025-08-18,Mokhotlong District Government Fleet Park,-29.318085,29.04322,Mokhotlong,PL-05
+VH-006,LES-GOV-0006,suv,diesel,6,available,0.55,114869,109000,2023-02-08,2025-12-23,Thaba-Tseka District Government Fleet Park,-29.541748,28.656385,Thaba-Tseka,PL-06
+VH-007,LES-GOV-0007,minibus,diesel,14,available,0.55,163385,157280,2018-11-27,2025-08-05,Mafeteng District Government Fleet Park,-29.843553,27.278971,Mafeteng,PL-07
+VH-008,LES-GOV-0008,sedan,petrol,4,available,0.55,176552,171902,2020-05-10,2025-09-22,Mohale's Hoek District Government Fleet Park,-30.144576,27.459398,Mohale's Hoek,PL-08
+VH-009,LES-GOV-0009,suv,diesel,6,available,0.83,31316,28604,2025-05-28,2026-03-02,Quthing District Government Fleet Park,-30.449645,27.727112,Quthing,PL-09
+VH-010,LES-GOV-0010,suv,diesel,6,available,0.55,133824,123586,2022-03-24,2025-12-01,Qacha's Nek District Government Fleet Park,-30.154813,28.727505,Qacha's Nek,PL-10
+VH-011,LES-GOV-0011,sedan,petrol,4,available,0.55,114787,104044,2020-09-02,2025-11-05,Maseru District Government Fleet Park,-29.362517,27.469765,Maseru,PL-01
+VH-012,LES-GOV-0012,suv,diesel,6,maintenance,0.55,83412,71285,2018-06-07,2025-12-28,Berea District Government Fleet Park,-29.155762,27.760966,Berea,PL-02
+VH-013,LES-GOV-0013,sedan,petrol,4,available,0.71,60598,56498,2020-04-28,2025-08-06,Leribe District Government Fleet Park,-28.854344,28.033219,Leribe,PL-03
+VH-014,LES-GOV-0014,suv,diesel,6,available,0.55,83055,77484,2024-11-28,2025-08-13,Butha-Buthe District Government Fleet Park,-28.729783,28.285259,Butha-Buthe,PL-04
+VH-015,LES-GOV-0015,sedan,petrol,4,available,0.55,138665,131737,2021-04-27,2025-09-08,Mokhotlong District Government Fleet Park,-29.337034,29.036013,Mokhotlong,PL-05
+VH-016,LES-GOV-0016,4x4,diesel,6,available,0.57,36198,22328,2023-05-28,2025-12-13,Thaba-Tseka District Government Fleet Park,-29.504048,28.642366,Thaba-Tseka,PL-06
+VH-017,LES-GOV-0017,minibus,diesel,14,available,0.59,86475,82350,2023-01-04,2025-10-02,Mafeteng District Government Fleet Park,-29.85916,27.233456,Mafeteng,PL-07
+VH-018,LES-GOV-0018,4x4,diesel,6,available,0.55,152066,148972,2023-07-20,2025-12-07,Mohale's Hoek District Government Fleet Park,-30.182528,27.503879,Mohale's Hoek,PL-08
+VH-019,LES-GOV-0019,4x4,diesel,6,available,0.55,159151,146698,2018-09-26,2025-09-12,Quthing District Government Fleet Park,-30.40687,27.744887,Quthing,PL-09
+VH-020,LES-GOV-0020,4x4,diesel,6,available,0.57,50669,37677,2023-10-11,2025-12-10,Qacha's Nek District Government Fleet Park,-30.099311,28.665618,Qacha's Nek,PL-10
+VH-021,LES-GOV-0021,suv,diesel,6,available,0.59,68289,60201,2022-09-05,2025-11-22,Maseru District Government Fleet Park,-29.291887,27.450703,Maseru,PL-01
+VH-022,LES-GOV-0022,sedan,petrol,4,available,0.79,18106,11928,2022-07-18,2026-04-26,Berea District Government Fleet Park,-29.138402,27.764371,Berea,PL-02
+VH-023,LES-GOV-0023,sedan,petrol,4,maintenance,0.55,74020,64445,2025-08-15,2025-09-22,Leribe District Government Fleet Park,-28.91952,28.051545,Leribe,PL-03
+VH-024,LES-GOV-0024,minibus,diesel,14,available,0.55,79569,67346,2023-02-27,2025-09-05,Butha-Buthe District Government Fleet Park,-28.814557,28.223884,Butha-Buthe,PL-04
+VH-025,LES-GOV-0025,4x4,diesel,6,available,0.68,37091,28430,2025-10-28,2025-12-07,Mokhotlong District Government Fleet Park,-29.267565,29.055098,Mokhotlong,PL-05
+VH-026,LES-GOV-0026,truck,diesel,2,available,0.68,19453,5950,2024-04-05,2025-08-25,Thaba-Tseka District Government Fleet Park,-29.529485,28.575589,Thaba-Tseka,PL-06
+VH-027,LES-GOV-0027,minibus,diesel,14,available,0.61,83325,80137,2025-01-18,2025-11-22,Mafeteng District Government Fleet Park,-29.816887,27.245893,Mafeteng,PL-07
+VH-028,LES-GOV-0028,4x4,diesel,6,available,0.55,150324,142133,2023-08-20,2025-12-15,Mohale's Hoek District Government Fleet Park,-30.118279,27.507366,Mohale's Hoek,PL-08
+VH-029,LES-GOV-0029,suv,diesel,6,available,0.55,82812,71165,2025-08-09,2025-12-16,Quthing District Government Fleet Park,-30.387325,27.67746,Quthing,PL-09
+VH-030,LES-GOV-0030,sedan,petrol,4,available,0.57,79471,73820,2019-12-10,2025-12-03,Qacha's Nek District Government Fleet Park,-30.152163,28.656126,Qacha's Nek,PL-10
+VH-031,LES-GOV-0031,sedan,petrol,4,available,0.7,34837,26840,2020-12-07,2025-12-15,Maseru District Government Fleet Park,-29.325123,27.453983,Maseru,PL-01
+VH-032,LES-GOV-0032,suv,diesel,6,available,0.55,171112,158517,2024-07-25,2025-12-13,Berea District Government Fleet Park,-29.148702,27.793174,Berea,PL-02
+VH-033,LES-GOV-0033,suv,diesel,6,available,0.55,127843,117825,2022-07-28,2025-12-26,Leribe District Government Fleet Park,-28.867675,28.022054,Leribe,PL-03
+VH-034,LES-GOV-0034,4x4,diesel,6,maintenance,0.55,145308,143633,2021-05-14,2025-11-24,Butha-Buthe District Government Fleet Park,-28.800496,28.246139,Butha-Buthe,PL-04
+VH-035,LES-GOV-0035,suv,diesel,6,available,0.76,25069,17414,2020-10-18,2026-01-03,Mokhotlong District Government Fleet Park,-29.275125,29.03027,Mokhotlong,PL-05
+VH-036,LES-GOV-0036,truck,diesel,2,available,0.55,86198,78787,2025-03-02,2025-11-11,Thaba-Tseka District Government Fleet Park,-29.53825,28.645964,Thaba-Tseka,PL-06
+VH-037,LES-GOV-0037,sedan,petrol,4,available,0.64,39471,30566,2022-07-09,2025-12-02,Mafeteng District Government Fleet Park,-29.770009,27.224996,Mafeteng,PL-07
+VH-038,LES-GOV-0038,sedan,petrol,4,available,0.78,26134,20883,2019-11-02,2026-01-20,Mohale's Hoek District Government Fleet Park,-30.192762,27.445622,Mohale's Hoek,PL-08
+VH-039,LES-GOV-0039,4x4,diesel,6,available,0.55,139905,127245,2019-10-07,2025-10-06,Quthing District Government Fleet Park,-30.389411,27.746373,Quthing,PL-09
+VH-040,LES-GOV-0040,minibus,diesel,14,available,0.58,46337,35656,2019-03-10,2025-10-19,Qacha's Nek District Government Fleet Park,-30.098265,28.728817,Qacha's Nek,PL-10
+VH-041,LES-GOV-0041,minibus,diesel,14,available,0.65,37922,27022,2024-12-07,2025-09-04,Maseru District Government Fleet Park,-29.296981,27.463458,Maseru,PL-01
+VH-042,LES-GOV-0042,suv,diesel,6,available,0.75,28766,21878,2019-10-26,2026-03-03,Berea District Government Fleet Park,-29.145804,27.733023,Berea,PL-02
+VH-043,LES-GOV-0043,suv,diesel,6,available,0.55,131645,124511,2024-08-04,2025-11-23,Leribe District Government Fleet Park,-28.912701,28.017614,Leribe,PL-03
+VH-044,LES-GOV-0044,4x4,diesel,6,available,0.55,159078,145187,2022-10-26,2025-11-27,Butha-Buthe District Government Fleet Park,-28.743897,28.22624,Butha-Buthe,PL-04
+VH-045,LES-GOV-0045,truck,diesel,2,maintenance,0.55,136175,130980,2021-02-09,2025-12-20,Mokhotlong District Government Fleet Park,-29.272581,29.05034,Mokhotlong,PL-05
+VH-046,LES-GOV-0046,suv,diesel,6,available,0.55,145808,141133,2025-06-06,2025-10-11,Thaba-Tseka District Government Fleet Park,-29.544034,28.617616,Thaba-Tseka,PL-06
+VH-047,LES-GOV-0047,sedan,petrol,4,available,0.55,153430,149100,2022-09-01,2025-11-16,Mafeteng District Government Fleet Park,-29.814482,27.214032,Mafeteng,PL-07
+VH-048,LES-GOV-0048,truck,diesel,2,available,0.55,146665,138123,2025-11-23,2025-08-10,Mohale's Hoek District Government Fleet Park,-30.18584,27.502179,Mohale's Hoek,PL-08
+VH-049,LES-GOV-0049,sedan,petrol,4,available,0.55,114736,105783,2022-11-19,2025-10-14,Quthing District Government Fleet Park,-30.350337,27.705039,Quthing,PL-09
+VH-050,LES-GOV-0050,suv,diesel,6,available,0.55,89019,82796,2023-12-15,2025-08-24,Qacha's Nek District Government Fleet Park,-30.146742,28.644955,Qacha's Nek,PL-10
+VH-051,LES-GOV-0051,sedan,petrol,4,available,0.55,144929,139199,2020-04-07,2025-12-20,Maseru District Government Fleet Park,-29.3384,27.443353,Maseru,PL-01
+VH-052,LES-GOV-0052,truck,diesel,2,available,0.55,112602,108463,2021-05-08,2025-12-05,Berea District Government Fleet Park,-29.168969,27.796329,Berea,PL-02
+VH-053,LES-GOV-0053,suv,diesel,6,available,0.55,146680,143800,2022-12-05,2025-12-10,Leribe District Government Fleet Park,-28.88106,28.044047,Leribe,PL-03
+VH-054,LES-GOV-0054,truck,diesel,2,available,0.55,143233,140164,2020-01-09,2025-11-16,Butha-Buthe District Government Fleet Park,-28.809592,28.262345,Butha-Buthe,PL-04
+VH-055,LES-GOV-0055,sedan,petrol,4,available,0.55,165545,159367,2018-03-05,2025-09-04,Mokhotlong District Government Fleet Park,-29.283593,29.058317,Mokhotlong,PL-05
+VH-056,LES-GOV-0056,suv,diesel,6,maintenance,0.55,136099,127646,2021-09-13,2025-12-14,Thaba-Tseka District Government Fleet Park,-29.541462,28.620103,Thaba-Tseka,PL-06
+VH-057,LES-GOV-0057,4x4,diesel,6,available,0.62,73318,67783,2019-04-21,2025-09-08,Mafeteng District Government Fleet Park,-29.852619,27.197506,Mafeteng,PL-07
+VH-058,LES-GOV-0058,minibus,diesel,14,available,0.55,173664,164765,2018-07-15,2025-09-10,Mohale's Hoek District Government Fleet Park,-30.137304,27.503299,Mohale's Hoek,PL-08
+VH-059,LES-GOV-0059,sedan,petrol,4,available,0.6,79190,73656,2025-02-22,2025-12-22,Quthing District Government Fleet Park,-30.369609,27.669782,Quthing,PL-09
+VH-060,LES-GOV-0060,4x4,diesel,6,available,0.69,57056,51504,2019-09-08,2025-08-02,Qacha's Nek District Government Fleet Park,-30.149408,28.663761,Qacha's Nek,PL-10
+VH-061,LES-GOV-0061,sedan,petrol,4,available,0.55,140866,128383,2022-08-04,2025-11-09,Maseru District Government Fleet Park,-29.316653,27.48268,Maseru,PL-01
+VH-062,LES-GOV-0062,4x4,diesel,6,available,0.55,131253,118019,2019-10-02,2025-10-01,Berea District Government Fleet Park,-29.187267,27.795091,Berea,PL-02
+VH-063,LES-GOV-0063,4x4,diesel,6,available,0.55,88650,78009,2018-11-27,2025-09-16,Leribe District Government Fleet Park,-28.876104,28.044223,Leribe,PL-03
+VH-064,LES-GOV-0064,4x4,diesel,6,available,0.55,132264,120664,2022-03-19,2025-08-16,Butha-Buthe District Government Fleet Park,-28.782204,28.232731,Butha-Buthe,PL-04
+VH-065,LES-GOV-0065,sedan,petrol,4,available,0.55,125910,113345,2019-03-11,2025-11-27,Mokhotlong District Government Fleet Park,-29.26335,29.02037,Mokhotlong,PL-05
+VH-066,LES-GOV-0066,sedan,petrol,4,available,0.57,102744,99645,2019-06-09,2025-11-28,Thaba-Tseka District Government Fleet Park,-29.52054,28.656812,Thaba-Tseka,PL-06
+VH-067,LES-GOV-0067,suv,diesel,6,maintenance,0.55,67173,57479,2025-07-02,2025-11-21,Mafeteng District Government Fleet Park,-29.825796,27.195161,Mafeteng,PL-07
+VH-068,LES-GOV-0068,4x4,diesel,6,available,0.55,93505,85127,2022-09-05,2025-11-04,Mohale's Hoek District Government Fleet Park,-30.205113,27.496002,Mohale's Hoek,PL-08
+VH-069,LES-GOV-0069,truck,diesel,2,available,0.55,99461,89237,2021-12-06,2025-11-03,Quthing District Government Fleet Park,-30.42753,27.734141,Quthing,PL-09
+VH-070,LES-GOV-0070,4x4,diesel,6,available,0.61,58362,48997,2019-08-04,2025-10-17,Qacha's Nek District Government Fleet Park,-30.095459,28.674549,Qacha's Nek,PL-10
+VH-071,LES-GOV-0071,sedan,petrol,4,available,0.55,137743,127512,2025-08-08,2025-09-20,Maseru District Government Fleet Park,-29.315876,27.521233,Maseru,PL-01
+VH-072,LES-GOV-0072,4x4,diesel,6,available,0.55,126774,120006,2019-05-25,2025-12-09,Berea District Government Fleet Park,-29.114345,27.727184,Berea,PL-02
+VH-073,LES-GOV-0073,sedan,petrol,4,available,0.55,146356,142722,2022-10-19,2025-11-12,Leribe District Government Fleet Park,-28.894756,28.076287,Leribe,PL-03
+VH-074,LES-GOV-0074,4x4,diesel,6,available,0.55,67454,54827,2024-08-11,2025-11-08,Butha-Buthe District Government Fleet Park,-28.731399,28.240478,Butha-Buthe,PL-04
+VH-075,LES-GOV-0075,suv,diesel,6,available,0.55,117937,110412,2023-12-16,2025-09-16,Mokhotlong District Government Fleet Park,-29.242918,29.029325,Mokhotlong,PL-05
+VH-076,LES-GOV-0076,suv,diesel,6,available,0.55,133423,130590,2023-02-28,2025-11-01,Thaba-Tseka District Government Fleet Park,-29.499756,28.598998,Thaba-Tseka,PL-06
+VH-077,LES-GOV-0077,4x4,diesel,6,available,0.55,87474,80728,2020-02-16,2025-11-21,Mafeteng District Government Fleet Park,-29.861968,27.222857,Mafeteng,PL-07
+VH-078,LES-GOV-0078,minibus,diesel,14,maintenance,0.55,145912,135848,2024-06-21,2025-08-08,Mohale's Hoek District Government Fleet Park,-30.144884,27.525093,Mohale's Hoek,PL-08
+VH-079,LES-GOV-0079,suv,diesel,6,available,0.55,131763,128951,2021-12-03,2025-08-15,Quthing District Government Fleet Park,-30.433364,27.679947,Quthing,PL-09
+VH-080,LES-GOV-0080,sedan,petrol,4,available,0.75,32711,26705,2018-01-11,2026-04-05,Qacha's Nek District Government Fleet Park,-30.14158,28.674205,Qacha's Nek,PL-10
+VH-081,LES-GOV-0081,truck,diesel,2,available,0.65,38701,27516,2020-03-06,2025-12-22,Maseru District Government Fleet Park,-29.342617,27.524583,Maseru,PL-01
+VH-082,LES-GOV-0082,minibus,diesel,14,available,0.55,84578,75849,2020-04-15,2025-08-26,Berea District Government Fleet Park,-29.149875,27.727663,Berea,PL-02
+VH-083,LES-GOV-0083,sedan,petrol,4,available,0.55,108587,97761,2020-02-15,2025-11-23,Leribe District Government Fleet Park,-28.90299,28.08453,Leribe,PL-03
+VH-084,LES-GOV-0084,minibus,diesel,14,available,0.55,144670,141723,2021-07-28,2025-12-12,Butha-Buthe District Government Fleet Park,-28.759519,28.298669,Butha-Buthe,PL-04
+VH-085,LES-GOV-0085,sedan,petrol,4,available,0.55,121758,116061,2022-01-27,2025-08-20,Mokhotlong District Government Fleet Park,-29.264883,29.099984,Mokhotlong,PL-05
+VH-086,LES-GOV-0086,sedan,petrol,4,available,0.55,110358,105570,2022-04-20,2025-12-09,Thaba-Tseka District Government Fleet Park,-29.504224,28.630093,Thaba-Tseka,PL-06
+VH-087,LES-GOV-0087,truck,diesel,2,available,0.55,182484,170695,2020-11-04,2025-11-02,Mafeteng District Government Fleet Park,-29.812043,27.263236,Mafeteng,PL-07
+VH-088,LES-GOV-0088,truck,diesel,2,available,0.55,126921,122844,2019-05-11,2025-12-12,Mohale's Hoek District Government Fleet Park,-30.154915,27.524349,Mohale's Hoek,PL-08
+VH-089,LES-GOV-0089,sedan,petrol,4,maintenance,0.55,144313,138278,2020-05-27,2025-10-26,Quthing District Government Fleet Park,-30.438483,27.746289,Quthing,PL-09
+VH-090,LES-GOV-0090,4x4,diesel,6,available,0.55,122179,111848,2020-04-28,2025-11-01,Qacha's Nek District Government Fleet Park,-30.139554,28.645359,Qacha's Nek,PL-10
+VH-091,LES-GOV-0091,4x4,diesel,6,available,0.55,86724,75947,2023-11-24,2025-10-04,Maseru District Government Fleet Park,-29.299216,27.480448,Maseru,PL-01
+VH-092,LES-GOV-0092,sedan,petrol,4,available,0.65,34571,22961,2023-10-08,2025-10-21,Berea District Government Fleet Park,-29.15557,27.712878,Berea,PL-02
+VH-093,LES-GOV-0093,suv,diesel,6,available,0.74,48440,45648,2018-05-16,2025-12-05,Leribe District Government Fleet Park,-28.889135,28.037101,Leribe,PL-03
+VH-094,LES-GOV-0094,sedan,petrol,4,available,0.62,58507,50510,2024-10-24,2025-11-20,Butha-Buthe District Government Fleet Park,-28.776188,28.294552,Butha-Buthe,PL-04
+VH-095,LES-GOV-0095,sedan,petrol,4,available,0.55,74955,66491,2018-12-12,2025-09-28,Mokhotlong District Government Fleet Park,-29.303131,29.114793,Mokhotlong,PL-05
+VH-096,LES-GOV-0096,suv,diesel,6,available,0.55,112024,109832,2023-09-21,2025-09-04,Thaba-Tseka District Government Fleet Park,-29.477099,28.640419,Thaba-Tseka,PL-06
+VH-097,LES-GOV-0097,sedan,petrol,4,available,0.55,174538,172989,2019-11-07,2025-10-08,Mafeteng District Government Fleet Park,-29.771118,27.268698,Mafeteng,PL-07
+VH-098,LES-GOV-0098,4x4,diesel,6,available,0.55,163282,158688,2021-02-27,2025-09-11,Mohale's Hoek District Government Fleet Park,-30.130563,27.511864,Mohale's Hoek,PL-08
+VH-099,LES-GOV-0099,4x4,diesel,6,available,0.72,55929,52600,2018-05-28,2025-09-04,Quthing District Government Fleet Park,-30.383894,27.652578,Quthing,PL-09
+VH-100,LES-GOV-0100,4x4,diesel,6,maintenance,0.55,80372,69525,2018-06-26,2025-09-09,Qacha's Nek District Government Fleet Park,-30.16076,28.707172,Qacha's Nek,PL-10

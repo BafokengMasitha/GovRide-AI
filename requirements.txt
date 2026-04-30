@@ -1,0 +1,24 @@
+# GovRide AI — Backend Dependencies
+# Run: pip install -r requirements.txt
+
+# ── Core framework ────────────────────────────────────────────
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv          # loads .env into os.environ on startup
+
+# ── Database (PostgreSQL + SQLAlchemy) ───────────────────────
+sqlalchemy             # ORM + Core — version 2.x
+psycopg2-binary        # PostgreSQL driver (sync, production)
+asyncpg                # PostgreSQL driver (async, if you switch to async sessions)
+alembic                # Schema migrations
+
+# ── Existing project dependencies ────────────────────────────
+dataclasses
+python-dateutil
+pytest
+qrcode[pil]
+pulp
+httpx
+reportlab
+python-multipart
