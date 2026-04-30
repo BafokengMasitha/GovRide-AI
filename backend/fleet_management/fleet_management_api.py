@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from datetime import datetime
 from fleet_management.trip_request import create_trip_request, recommend_vehicle
 from fleet_management.allocation import admin_approve_trip, fleet_manager_confirm_trip, rerecommend_trip
-from fleet_management.monitoring import authenticate_trip, end_trip
+from fleet_management.monitoring import generate_trip_token, driver_authenticate_trip, end_trip
 
 app = FastAPI(title="GovRide AI Fleet Management API")
 
@@ -31,7 +31,6 @@ class FleetReRecommendationIn(BaseModel):
     new_driver_id: str | None = None
 
 class TripAuthIn(BaseModel):
-    employee_pin: str
     driver_pin: str
 
 
@@ -73,11 +72,12 @@ def rerecommend_allocation(request_id: str, data: FleetReRecommendationIn):
     result = rerecommend_trip(request_id, data.new_vehicle_id, data.new_driver_id)
     return {"message": result}
 
-
+    
 @app.patch("/trip-request/{request_id}/start")
 def start_trip(request_id: str, data: TripAuthIn):
-    result = authenticate_trip(request_id, data.employee_pin, data.driver_pin)
-    if "failed" in result:
+    # Change to use driver_authenticate_trip
+    result = driver_authenticate_trip(request_id, data.driver_pin)
+    if "failed" in result or "cannot" in result or "Invalid" in result or "expired" in result:
         raise HTTPException(status_code=400, detail=result)
     return {"message": result}
 

@@ -53,3 +53,5 @@ class TripRequest:
     approved_by_admin: Optional[str] = None
     recommended_by_fleet_manager: Optional[str] = None
     token: Optional[str] = None  
+    token_expiry: Optional[datetime] = None
+    token_mode: Optional[str] = None

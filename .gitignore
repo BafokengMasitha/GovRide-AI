@@ -1,9 +1,36 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+
+# Virtual environments
 .env
-node_module/
-build
+.venv/
+venv/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+
+# Build artifacts
+build/
 dist/
+
+# IDE
 .vscode/
 .idea/
-__MASCOSX/
+
+# OS files
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Logs
+*.log
